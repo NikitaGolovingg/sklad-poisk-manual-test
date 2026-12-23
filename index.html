@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#073e89">
+  <title>Складской поисковик</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="title">
+    <div class="search-brand">
+      <button type="button" class="header-back" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <button class="brand-home" type="button" aria-label="На главную"><span class="brand-logo"><img src="nopriz.png" alt="НОПРИЗ"></span></button>
+      <button class="header-batch" type="button" aria-label="Подборка дел" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>0</span></button>
+    </div>
+  </header>
+  <main id="app"></main>
+  <p id="app-status" class="visually-hidden" role="status"></p>
+  <script src="package-config.js"></script>
+  <script src="single-case.js"></script>
+  <script src="manual-batch.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
