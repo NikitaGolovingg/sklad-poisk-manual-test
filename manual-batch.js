@@ -149,25 +149,20 @@ function manualResultView({number,match}) {
   if (!match) {
     const message = warehousePackage.requiresAddressCheck(catalog,number) ? 'Адрес требует сверки' : 'Не найдено в базе данных';
     return `<article class="manual-result manual-result-missing">
-      ${manualCaseDetails(number)}<p role="status">${message}</p>
+      <div class="single-card-title">${singleIcon('document')}<strong>Дело № ${number}</strong></div>
+      <p role="status">${message}</p>
       ${manualAlreadyOut(number) ? '<p class="notice-error">Дело уже изъято.</p>' : ''}
     </article>`;
   }
   const added = manualItem(number);
   const unavailable = manualAlreadyOut(number);
-  const add = added ? '<span class="manual-added" aria-label="Уже в подборке">✓</span>' :
-    unavailable ? '' : `<button class="manual-add" type="button" aria-label="Добавить дело ${number}" data-action="manual-add">+</button>`;
-  return `<article class="manual-result">
-    ${manualCaseDetails(number,match)}${add}
+  const add = added ? `<span class="manual-added" role="img" aria-label="Уже в подборке">${singleIcon('tick')}</span>` :
+    unavailable ? '' : `<button class="manual-add" type="button" aria-label="Добавить дело ${number}" data-action="manual-add">${singleIcon('plus')}</button>`;
+  return `<article class="manual-result single-card${added ? ' manual-result-added' : ''}">
+    <div class="single-card-title">${singleIcon('document')}<strong>Дело № ${number}</strong>${add}</div>
+    ${locationRows([['folder','Папка',folderRange(match.folder)], ['layers','Секция',sectionValue(match)]])}
     ${unavailable ? '<p class="notice-error">Дело уже изъято.</p>' : ''}
     <p data-manual-status role="status"></p></article>`;
-}
-
-function manualCaseDetails(number,match) {
-  const section = match && sectionParts(match)?.join('');
-  return `${singleIcon('document')} <span class="manual-case-copy"><strong>Дело № ${number}</strong>
-    ${match ? `<span>Папка: ${folderRange(match.folder)}</span>
-    <span>Адрес: ${section || rackWithSide(match)}</span>` : ''}</span>`;
 }
 
 function manualCaseActions(item) {
@@ -179,35 +174,57 @@ function manualCaseActions(item) {
     <button data-action="manual-missing" data-number="${item.number}">Не найдено</button>`;
 }
 
+function manualCardState(item,session) {
+  const pending = manualOpenOp(item);
+  if (pending) {
+    const badges = ['pending'];
+    if (item.status === 'missing' || pending.cases.some(entry => entry.number === item.number && entry.result === 'missing')) {
+      badges.push('missing');
+    }
+    return badges;
+  }
+  if (item.status === 'missing') return ['missing'];
+  if (item.status === 'no-address') return ['no-address'];
+  if (item.status === 'extracted' && session.operations.some(op => op.id === item.operationId && op.status === 'returned')) {
+    return ['returned'];
+  }
+  return ['shelf'];
+}
+
+const manualBadge = {
+  shelf:['rack','На полке'], pending:['return','К возврату'], returned:['tick','Возвращена'],
+  missing:['cross','Не найдено'], 'no-address':['','Не в базе']
+};
+
 function manualItemCard(item,session) {
-  const {number,match,status} = item;
-  const op = manualOpenOp(item);
-  const returned = session.operations.some(value => value.folderId === match?.folderId && value.status === 'returned');
-  const folderStatus = op ? 'К возврату' : returned ? 'Возвращена' : 'На полке';
-  const outcome = {waiting:'Ожидает обработки', started:'Операция начата', extracted:'Изъято',
-    missing:'Не найдено в папке','no-address':'Не найдено в базе данных'}[status];
-  const pendingMissing = op?.cases.some(entry => entry.number === number && entry.result === 'missing');
+  const {number,match} = item;
+  const badges = manualCardState(item,session);
+  const section = match && sectionParts(match)?.join('');
   const actions = manualCaseActions(item);
-  return `<li class="manual-item" data-manual-case="${number}">
+  const more = singleIcon('more');
+  return `<li class="manual-item manual-state-${badges[0]}" data-manual-case="${number}">
     <button class="manual-item-main" type="button" data-action="manual-open" data-number="${number}" ${match ? '' : 'disabled'}>
-      ${manualCaseDetails(number,match)}
-      <span class="manual-card-statuses">
-        ${match ? `<span class="manual-badge manual-${op ? 'pending' : returned ? 'returned' : 'shelf'}">${singleIcon(op ? 'return' : returned ? 'check' : 'rack')}${folderStatus}</span>` : ''}
-        ${(status === 'waiting' && !returned) || (status === 'started' && !pendingMissing) ? '' : `<span class="manual-badge manual-${pendingMissing ? 'missing' : status}">${pendingMissing ? 'Не найдено в папке' : outcome}</span>`}
-      </span>
+      <span class="manual-document">${singleIcon('document')}</span>
+      <span class="manual-case-copy"><strong>Дело № ${number}</strong>
+        <span>${singleIcon('folder')}Папка: ${match ? folderRange(match.folder) : '—'}</span>
+        <span>${singleIcon('place')}Адрес: ${match ? section || rackWithSide(match) : '—'}</span>
+      </span><span class="manual-card-statuses">${badges.map(badge => {
+        const [icon,label] = manualBadge[badge];
+        return `<span class="manual-badge manual-${badge}">${icon ? singleIcon(icon) : ''}${label}</span>`;
+      }).join('')}</span>
     </button>
-    ${actions ? `<details class="manual-menu"><summary aria-label="Действия по делу ${number}">⋮</summary><div>${actions}</div></details>` : ''}
+    ${actions ? `<details class="manual-menu"><summary class="manual-more" aria-label="Действия по делу ${number}">${more}</summary><div>${actions}</div></details>`
+      : `<button class="manual-more" type="button" aria-label="Действия по делу ${number}" disabled>${more}</button>`}
   </li>`;
 }
 
 function manualList() {
   const session = manualState?.active;
   return `<section class="photo-screen manual-list"><h1 data-screen-heading tabindex="-1">Подборка дел</h1>
-    <div class="manual-list-counts"><span>Добавлено: ${manualItems(session).length}</span>
-      <span class="manual-badge manual-pending">К подтверждению: ${manualRemaining(session)}</span>
-      ${manualPending(session).length ? `<span>Папок к возврату: ${manualPending(session).length}</span>` : ''}</div>
+    <div class="manual-list-counts"><span>${singleIcon('layers')}Всего дел: <strong>${manualItems(session).length}</strong></span>
+      <span>К обработке: <strong>${manualRemaining(session)}</strong></span></div>
     <p data-manual-status role="status"></p>
-    ${manualButton('Добавить дело','manual-search')}
+    <button class="single-action manual-outline" type="button" data-action="manual-search">${singleIcon('add')}Добавить дело</button>
     <ol class="photo-list">${manualItems(session).map(item => manualItemCard(item,session)).join('')}</ol>
     <div class="bottom-action"><div class="bottom-action-inner manual-dock">
       <button class="primary single-action" type="button" data-action="manual-finish" ${manualCanFinish(session) ? '' : 'disabled'}>${singleIcon('check')}Завершить сессию</button>

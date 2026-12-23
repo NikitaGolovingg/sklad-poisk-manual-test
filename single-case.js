@@ -1,6 +1,11 @@
 const singleCaseIcons = {
   home:'<path d="m3 11 9-7 9 7M5 10v10h5v-6h4v6h5V10"/>',
   cloud:'<path d="M7 18h11a4 4 0 0 0 .4-8 6.5 6.5 0 0 0-12.5 1.6A3.3 3.3 0 0 0 7 18Z"/>',
+  plus:'<path d="M6 12h12m-6-6v12"/>',
+  add:'<circle cx="12" cy="12" r="10"/><path d="M8 12h8m-4-4v8"/>',
+  tick:'<path d="m5 12 4 4 10-10"/>',
+  more:'<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.5"/>',
+  cross:'<path d="m6 6 12 12M18 6 6 18"/>',
   keyboard:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 13h1m3 0h1m3 0h1m3 0h1M8 16h8"/>',
   camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3"/>',
   document:'<path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7M9 17h7"/>',

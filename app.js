@@ -41,7 +41,7 @@ function searchScreen(manual = false) {
       <p id="error" class="notice-error" role="alert"></p>
     </form>
     <div id="preview" aria-live="polite"></div>
-    ${manual ? `<div class="bottom-action"><div class="bottom-action-inner"><button type="button" class="single-action manual-list-link" data-action="manual-list" ${manualItems(manualState?.active).length ? '' : 'disabled'}>${singleIcon('layers')}В подборку</button></div></div>` : catalogImportControls()}
+    ${manual ? `<div class="bottom-action"><div class="bottom-action-inner"><button type="button" class="primary single-action" data-action="manual-list" ${manualItems(manualState?.active).length ? '' : 'disabled'}>${singleIcon('layers')}В подборку</button></div></div>` : catalogImportControls()}
   </section>`;
 }
 
