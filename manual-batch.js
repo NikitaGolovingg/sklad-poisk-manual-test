@@ -134,11 +134,29 @@ function finishManualOperation(state,id) {
   }
 }
 
+function manualResumeCard(session) {
+  const total = manualItems(session).length;
+  const remaining = manualRemaining(session);
+  const rows = [
+    ['layers','Всего дел',total],
+    ['circle-check','Обработано',total - remaining],
+    ['clock','Осталось',remaining],
+    ['reply','Папок к возврату',manualPending(session).length]
+  ];
+  return `<article class="manual-resume-card" aria-labelledby="manual-resume-title">
+    <div class="manual-resume-intro">
+      <div class="manual-resume-art" aria-hidden="true"><div class="manual-resume-folders"><span></span><span></span><span></span></div></div>
+      <div><h2 id="manual-resume-title">Незавершённая сессия</h2><p>Продолжите работу с ранее начатой подборкой</p></div>
+    </div>
+    <dl class="manual-resume-counts">${rows.map(([icon,label,value]) => `<div><dt>${singleIcon(icon)}<span>${label}</span></dt><dd>${value}</dd></div>`).join('')}</dl>
+    ${singleAction('Продолжить сессию','manual-list','folder')}
+  </article>`;
+}
+
 function manualChoice() {
-  return `<section class="photo-screen manual-chooser"><h1 data-screen-heading tabindex="-1">Собрать подборку дел</h1>
-    ${manualState?.active ? `<article class="photo-pending"><h2>Незавершённая сессия</h2>
-      <p>Всего ${manualItems(manualState.active).length} · Обработано ${manualItems(manualState.active).length-manualRemaining(manualState.active)} · Осталось ${manualRemaining(manualState.active)} · Папок к возврату ${manualPending(manualState.active).length}</p>
-      ${singleAction('Продолжить сессию','manual-list','folder')}</article>` : `<p>Выберите способ добавления дел</p>
+  const session = manualState?.active;
+  return `<section class="photo-screen manual-chooser${session ? ' manual-resume' : ''}"><h1 data-screen-heading tabindex="-1">Собрать подборку дел</h1>
+    ${session ? manualResumeCard(session) : `<p>Выберите способ добавления дел</p>
       <button class="manual-choice" data-action="manual-search">${singleIcon('keyboard')}<span><b>Ввести вручную</b><small>Поиск и добавление дел по номеру</small></span><i aria-hidden="true">›</i></button>
       <button class="manual-choice" type="button" disabled>${singleIcon('camera')}<span><b>По фото или файлу</b><small>Распознавание номеров дел</small></span><i aria-hidden="true">›</i></button>`}
     <p data-manual-status role="status">${manualStorageError ? 'Локальное хранилище недоступно.' : ''}</p>
@@ -167,12 +185,92 @@ function manualResultView({number,match}) {
 
 function manualCaseActions(item) {
   const op = manualOpenOp(item);
-  if (item.status === 'started') return `<button data-action="manual-missing" data-number="${item.number}">Не найдено</button>
-    <button data-action="manual-cancel" data-number="${item.number}">Отменить изъятие</button>`;
-  if (item.status !== 'waiting' || op) return '';
-  return `<button data-action="manual-remove" data-number="${item.number}">Удалить из подборки</button>
-    <button data-action="manual-missing" data-number="${item.number}">Не найдено</button>`;
+  if (item.status === 'started') return ['missing','cancel'];
+  if (item.status !== 'waiting' || op) return [];
+  return ['remove','missing'];
 }
+
+const caseContextLabels = {
+  remove:['trash','Удалить из подборки'], missing:['circle-cross','Не найдено'], cancel:['return','Отменить изъятие']
+};
+let caseContextMenu;
+
+function closeCaseContextMenu(restoreFocus = false) {
+  if (!caseContextMenu) return;
+  const {panel,trigger} = caseContextMenu;
+  caseContextMenu = null;
+  panel.remove();
+  trigger.setAttribute('aria-expanded','false');
+  trigger.removeAttribute('aria-controls');
+  if (restoreFocus && trigger.isConnected) trigger.focus({preventScroll:true});
+}
+
+function openCaseContextMenu(trigger) {
+  const number = Number(trigger.dataset.contextCase);
+  const alreadyOpen = caseContextMenu?.number === number;
+  closeCaseContextMenu(alreadyOpen);
+  if (alreadyOpen) return;
+  const item = manualItem(number);
+  const actions = item ? manualCaseActions(item) : [];
+  if (!actions.length) return;
+
+  const panel = document.createElement('div');
+  panel.className = 'case-context-menu';
+  panel.id = 'case-context-menu';
+  panel.setAttribute('role','group');
+  panel.setAttribute('aria-label',`Действия по делу ${number}`);
+  panel.innerHTML = actions.map(action => {
+    const [icon,label] = caseContextLabels[action];
+    return `<button type="button" data-action="manual-${action}" data-number="${number}">${singleIcon(icon)}<span>${label}</span></button>`;
+  }).join('');
+
+  const viewport = window.visualViewport;
+  const gap = 6;
+  const left = (viewport?.offsetLeft ?? 0) + gap;
+  const width = (viewport?.width ?? document.documentElement.clientWidth) - 2 * gap;
+  const viewportTop = viewport?.offsetTop ?? 0;
+  const top = Math.max(viewportTop, document.querySelector('#title').getBoundingClientRect().bottom) + gap;
+  const dock = trigger.closest('.manual-list').querySelector('.bottom-action').getBoundingClientRect();
+  const bottom = Math.min(viewportTop + (viewport?.height ?? window.innerHeight),dock.top) - gap;
+  if (bottom <= top || width <= 0) return;
+
+  panel.style.maxWidth = `${width}px`;
+  panel.style.maxHeight = `${bottom - top}px`;
+  document.body.append(panel);
+  const anchor = trigger.getBoundingClientRect();
+  const bounds = panel.getBoundingClientRect();
+  const below = anchor.bottom + gap;
+  const above = anchor.top - gap - bounds.height;
+  const preferredTop = below + bounds.height <= bottom ? below : above;
+  panel.style.left = `${Math.max(left,Math.min(anchor.right - bounds.width,left + width - bounds.width))}px`;
+  panel.style.top = `${Math.max(top,Math.min(preferredTop,bottom - bounds.height))}px`;
+  caseContextMenu = {number,trigger,panel};
+  trigger.setAttribute('aria-expanded','true');
+  trigger.setAttribute('aria-controls',panel.id);
+  panel.firstElementChild.focus({preventScroll:true});
+}
+
+document.addEventListener('click',event => {
+  const trigger = event.target.closest('.manual-more');
+  if (trigger) return openCaseContextMenu(trigger);
+  if (!caseContextMenu) return;
+  const action = event.target.closest('.case-context-menu button');
+  if (action) {
+    closeCaseContextMenu(true);
+    handleManualAction(action);
+  } else closeCaseContextMenu();
+});
+document.addEventListener('keydown',event => {
+  if (event.key !== 'Escape' || !caseContextMenu) return;
+  event.preventDefault();
+  closeCaseContextMenu(true);
+});
+document.addEventListener('scroll',event => {
+  if (event.target !== caseContextMenu?.panel) closeCaseContextMenu();
+},true);
+window.addEventListener('resize',() => closeCaseContextMenu());
+window.visualViewport?.addEventListener('resize',() => closeCaseContextMenu());
+window.visualViewport?.addEventListener('scroll',() => closeCaseContextMenu());
 
 function manualCardState(item,session) {
   const pending = manualOpenOp(item);
@@ -200,8 +298,6 @@ function manualItemCard(item,session) {
   const {number,match} = item;
   const badges = manualCardState(item,session);
   const section = match && sectionParts(match)?.join('');
-  const actions = manualCaseActions(item);
-  const more = singleIcon('more');
   return `<li class="manual-item manual-state-${badges[0]}" data-manual-case="${number}">
     <button class="manual-item-main" type="button" data-action="manual-open" data-number="${number}" ${match ? '' : 'disabled'}>
       <span class="manual-document">${singleIcon('document')}</span>
@@ -213,21 +309,20 @@ function manualItemCard(item,session) {
         return `<span class="manual-badge manual-${badge}">${icon ? singleIcon(icon) : ''}${label}</span>`;
       }).join('')}</span>
     </button>
-    ${actions ? `<details class="manual-menu"><summary class="manual-more" aria-label="Действия по делу ${number}">${more}</summary><div>${actions}</div></details>`
-      : `<button class="manual-more" type="button" aria-label="Действия по делу ${number}" disabled>${more}</button>`}
+    ${manualCaseActions(item).length ? `<button class="manual-more" type="button" data-context-case="${number}" aria-expanded="false" aria-label="Действия по делу ${number}">${singleIcon('more')}</button>` : ''}
   </li>`;
 }
 
 function manualList() {
   const session = manualState?.active;
   return `<section class="photo-screen manual-list"><h1 data-screen-heading tabindex="-1">Подборка дел</h1>
-    <div class="manual-list-counts"><span>${singleIcon('layers')}Всего дел: <strong>${manualItems(session).length}</strong></span>
-      <span>К обработке: <strong>${manualRemaining(session)}</strong></span></div>
+    <div class="manual-list-counts"><span>${singleIcon('layers')}<span>Всего дел: <strong>${manualItems(session).length}</strong></span></span>
+      <span><span>К обработке: <strong>${manualRemaining(session)}</strong></span></span></div>
     <p data-manual-status role="status"></p>
     <button class="single-action manual-outline" type="button" data-action="manual-search">${singleIcon('add')}Добавить дело</button>
     <ol class="photo-list">${manualItems(session).map(item => manualItemCard(item,session)).join('')}</ol>
     <div class="bottom-action"><div class="bottom-action-inner manual-dock">
-      <button class="primary single-action" type="button" data-action="manual-finish" ${manualCanFinish(session) ? '' : 'disabled'}>${singleIcon('check')}Завершить сессию</button>
+      <button class="primary single-action" type="button" data-action="manual-finish" ${manualCanFinish(session) ? '' : 'disabled'}>${singleIcon('circle-check')}Завершить сессию</button>
       <button class="primary single-action" type="button" data-action="manual-navigation" disabled>${singleIcon('layers')}Пошаговая навигация</button>
     </div></div></section>`;
 }
@@ -275,6 +370,7 @@ function manualNotice(message) {
 }
 
 function refreshManual() {
+  closeCaseContextMenu();
   if (currentScreen === 'manual-search') {
     if (manualResult) app.querySelector('#preview').innerHTML = manualResultView(manualResult);
     app.querySelector('[data-action=manual-list]').disabled = !manualItems(manualState?.active).length;

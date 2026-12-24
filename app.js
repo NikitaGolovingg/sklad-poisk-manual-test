@@ -35,7 +35,7 @@ function searchScreen(manual = false) {
         ${singleIcon('search')}
         <input id="number" type="text" inputmode="numeric" enterkeyhint="search" autocomplete="off"
           placeholder="Номер дела" aria-label="Номер дела" aria-describedby="hint error">
-        <button type="button" class="clear-query" aria-label="Очистить поиск">×</button>
+        <button type="button" class="clear-query" aria-label="Очистить поиск">${manual ? singleIcon('cross') : '×'}</button>
       </div>
       <button type="submit" class="primary single-action" ${manual ? '' : 'hidden'}>Найти</button>
       <p id="error" class="notice-error" role="alert"></p>
@@ -67,6 +67,7 @@ function syncHeader() {
 
 function goBack() {
   if (!catalog) return;
+  closeCaseContextMenu();
   const previous = trail.pop();
   if (!previous) {
     render('home',{focus:false});
@@ -197,6 +198,7 @@ const views = {
 };
 
 function render(screen, {focus = true, from} = {}) {
+  closeCaseContextMenu();
   if (screen === 'home' || (screen === 'search' && currentScreen !== 'home')) {
     trail.length = 0;
     record = null;
@@ -215,6 +217,7 @@ function render(screen, {focus = true, from} = {}) {
 }
 
 function showPreparation(content) {
+  closeCaseContextMenu();
   currentScreen = 'preparation';
   app.innerHTML = `<section class="preparation-card">${content}</section>`;
   syncHeader();
