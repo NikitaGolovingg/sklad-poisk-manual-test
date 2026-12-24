@@ -56,24 +56,40 @@ async function manualTransaction(change) {
     request.onsuccess = () => {
       try {
         next = request.result ?? manualState ?? initialManualState();
+        const sequence = next.sequence;
         result = change(next);
+        if (next.active && sequence !== next.sequence) {
+          // A navigation fault must never roll back a real folder return.
+          try { updateSessionRoute(next); }
+          catch {
+            const nav=next.active.navigation;
+            next.active.navigation={sessionId:next.active.id,routeId:nav?.routeId,revision:nav?.revision,
+              lastConfirmedNodeId:nav?.lastConfirmedNodeId,skippedFolderIds:nav?.skippedFolderIds,
+              stage:'error',needsRecalculation:true,error:'ROUTE_UPDATE_FAILED',stops:[],segments:[]};
+          }
+        }
         store.put(next,manualKey);
       } catch (error) {
         failure = error;
         transaction.abort();
       }
     };
-    transaction.oncomplete = () => { manualState = next; resolve(result); };
+    transaction.oncomplete = () => {
+      manualState = next;
+      resolve(result);
+      scheduleWarehouseRoute(next.active);
+    };
     transaction.onabort = () => reject(failure ?? transaction.error ?? Error('Не удалось сохранить изменение.'));
   });
 }
 
 const manualItems = session => session?.items ?? [];
-const manualRemaining = session => manualItems(session).filter(item => item.status === 'waiting' || item.status === 'started').length;
+const manualRemaining = session => manualItems(session).filter(item => item.status === 'waiting' || item.status === 'started'
+  || (item.status === 'missing' && manualOpenOp(item,session))).length;
 const manualPending = session => (session?.operations ?? []).filter(op => op.status === 'pending');
 const manualCanFinish = session => manualItems(session).length && !manualRemaining(session) && !manualPending(session).length;
 const manualItem = number => manualState?.active?.items.find(item => item.number === number);
-const manualOpenOp = item => manualPending(manualState?.active).find(op => op.folderId === item?.match?.folderId);
+const manualOpenOp = (item,session = manualState?.active) => manualPending(session).find(op => op.folderId === item?.match?.folderId);
 const manualAlreadyOut = number => Boolean(manualState?.extracted[number] || catalog?.caseStates?.[number] === 'extracted');
 const manualButton = (label,action,attrs = '') =>
   `<button type="button" class="photo-button" data-action="${action}" ${attrs}>${label}</button>`;
@@ -83,6 +99,7 @@ function manualEvent(state,session,type,detail = {}) {
     sequence:++state.sequence, type, at:new Date().toISOString(), ...detail};
   state.journal.push(event);
   state.queue.push({eventId:event.id,sessionId:session.id,status:'pending',attempts:0});
+  return event.id;
 }
 
 function addManualItem(state,result) {
@@ -127,9 +144,10 @@ function finishManualOperation(state,id) {
   for (const entry of op.cases) {
     const item = session.items.find(value => value.number === entry.number);
     item.status = entry.result;
+    item.operationId = id;
     item.processedAt = op.returnedAt;
     if (entry.result === 'extracted') state.extracted[item.number] = {folderId:op.folderId, at:op.returnedAt};
-    manualEvent(state,session,entry.result === 'extracted' ? 'case_extracted' : 'case_not_found',
+    item.resultEventId = manualEvent(state,session,entry.result === 'extracted' ? 'case_extracted' : 'case_not_found',
       {operationId:id,number:item.number,folderId:op.folderId});
   }
 }
@@ -155,10 +173,20 @@ function manualResumeCard(session) {
 
 function manualChoice() {
   const session = manualState?.active;
-  return `<section class="photo-screen manual-chooser${session ? ' manual-resume' : ''}"><h1 data-screen-heading tabindex="-1">Собрать подборку дел</h1>
-    ${session ? manualResumeCard(session) : `<p>Выберите способ добавления дел</p>
-      <button class="manual-choice" data-action="manual-search">${singleIcon('keyboard')}<span><b>Ввести вручную</b><small>Поиск и добавление дел по номеру</small></span><i aria-hidden="true">›</i></button>
-      <button class="manual-choice" type="button" disabled>${singleIcon('camera')}<span><b>По фото или файлу</b><small>Распознавание номеров дел</small></span><i aria-hidden="true">›</i></button>`}
+  return `<section class="photo-screen manual-chooser ${session ? 'manual-resume' : 'manual-methods'}"><h1 data-screen-heading tabindex="-1">Собрать подборку дел</h1>
+    ${session ? manualResumeCard(session) : `<p class="manual-methods-intro">Выберите способ добавления дел</p>
+    <div class="manual-methods-list">
+      <button class="manual-choice" type="button" data-action="manual-search">
+        <span class="manual-choice-icon">${singleIcon('keyboard')}</span>
+        <span class="manual-choice-copy"><strong>Ввести вручную</strong><small>Поиск и добавление дел <span>по номеру</span></small></span>
+        ${singleIcon('chevron')}
+      </button>
+      <button class="manual-choice" type="button" disabled>
+        <span class="manual-choice-icon">${singleIcon('camera')}</span>
+        <span class="manual-choice-copy"><strong>По фото или файлу</strong><small>Распознавание номеров дел</small></span>
+        ${singleIcon('chevron')}
+      </button>
+    </div>`}
     <p data-manual-status role="status">${manualStorageError ? 'Локальное хранилище недоступно.' : ''}</p>
   </section>`;
 }
@@ -183,15 +211,22 @@ function manualResultView({number,match}) {
     <p data-manual-status role="status"></p></article>`;
 }
 
-function manualCaseActions(item) {
-  const op = manualOpenOp(item);
-  if (item.status === 'started') return ['missing','cancel'];
-  if (item.status !== 'waiting' || op) return [];
+function manualCaseActions(item,session = manualState?.active) {
+  const [badge,extra] = manualCardState(item,session);
+  if (badge === 'pending') {
+    if (extra === 'missing') return ['retry'];
+    // A previous extraction cannot be revised until the shared folder is back.
+    return item.status === 'extracted' ? ['cancel'] : ['cancel','missing'];
+  }
+  if (badge === 'missing') return ['retry'];
+  if (badge === 'returned') return ['correct'];
+  if (badge === 'no-address') return ['remove'];
   return ['remove','missing'];
 }
 
 const caseContextLabels = {
-  remove:['trash','Удалить из подборки'], missing:['circle-cross','Не найдено'], cancel:['return','Отменить изъятие']
+  remove:['trash','Удалить из подборки'], missing:['circle-cross','Не найдено'], cancel:['return','Отменить изъятие'],
+  retry:['retry','Повторить поиск'], correct:['pencil','Исправить результат']
 };
 let caseContextMenu;
 
@@ -221,7 +256,7 @@ function openCaseContextMenu(trigger) {
   panel.setAttribute('aria-label',`Действия по делу ${number}`);
   panel.innerHTML = actions.map(action => {
     const [icon,label] = caseContextLabels[action];
-    return `<button type="button" data-action="manual-${action}" data-number="${number}">${singleIcon(icon)}<span>${label}</span></button>`;
+    return `<button type="button" data-action="manual-${action}" data-number="${number}" data-session="${manualState.active.id}" data-sequence="${manualState.sequence}">${singleIcon(icon)}<span>${label}</span></button>`;
   }).join('');
 
   const viewport = window.visualViewport;
@@ -273,7 +308,7 @@ window.visualViewport?.addEventListener('resize',() => closeCaseContextMenu());
 window.visualViewport?.addEventListener('scroll',() => closeCaseContextMenu());
 
 function manualCardState(item,session) {
-  const pending = manualOpenOp(item);
+  const pending = manualOpenOp(item,session);
   if (pending) {
     const badges = ['pending'];
     if (item.status === 'missing' || pending.cases.some(entry => entry.number === item.number && entry.result === 'missing')) {
@@ -309,7 +344,7 @@ function manualItemCard(item,session) {
         return `<span class="manual-badge manual-${badge}">${icon ? singleIcon(icon) : ''}${label}</span>`;
       }).join('')}</span>
     </button>
-    ${manualCaseActions(item).length ? `<button class="manual-more" type="button" data-context-case="${number}" aria-expanded="false" aria-label="Действия по делу ${number}">${singleIcon('more')}</button>` : ''}
+    <button class="manual-more" type="button" data-context-case="${number}" aria-expanded="false" aria-label="Действия по делу ${number}">${singleIcon('more')}</button>
   </li>`;
 }
 
@@ -323,27 +358,25 @@ function manualList() {
     <ol class="photo-list">${manualItems(session).map(item => manualItemCard(item,session)).join('')}</ol>
     <div class="bottom-action"><div class="bottom-action-inner manual-dock">
       <button class="primary single-action" type="button" data-action="manual-finish" ${manualCanFinish(session) ? '' : 'disabled'}>${singleIcon('circle-check')}Завершить сессию</button>
-      <button class="primary single-action" type="button" data-action="manual-navigation" disabled>${singleIcon('layers')}Пошаговая навигация</button>
+      <button class="primary single-action" type="button" data-action="manual-navigation" ${session.navigation?.stage==="calculating" ? "disabled" : ""}>${singleIcon('layers')}Пошаговая навигация</button>
     </div></div></section>`;
 }
 
-function manualLocation() {
+function manualLocation(header) {
   const group = manualItems(manualState.active).filter(item => item.match?.folderId === record.folderId
     && item.status === 'waiting' && !manualAlreadyOut(item.number));
   const options = group.length > 1 ? `<fieldset class="manual-options"><legend>Дела из текущей подборки</legend>${group.map(item =>
     `<label><input type="checkbox" name="manual-pick" value="${item.number}" checked> Дело № ${item.number}</label>`).join('')}</fieldset>` : '';
   const allowed = group.length > 0;
-  const action = `<div class="bottom-action"><div class="bottom-action-inner"><button type="button" class="primary single-action" data-action="manual-begin" ${allowed ? '' : 'disabled'}>
+  const action = `<div class="bottom-action"><div class="bottom-action-inner"><button type="button" class="primary single-action" data-action="manual-begin" ${header ? 'data-guided' : ''} ${allowed ? '' : 'disabled'}>
     ${singleIcon('exit')}<span data-pick-label>${group.length > 1 ? 'Забрать дела ('+group.length+')' : 'Забрать дело'}</span></button></div></div>`;
-  return singleLocation(record,{extra:options + '<p data-manual-status role="status"></p>',action});
+  return singleLocation(record,{header,extra:options + '<p data-manual-status role="status"></p>',action});
 }
 
 function manualReturn() {
   const op = manualPending(manualState.active).find(value => value.id === manualOperationId);
   if (!op) return '<section class="photo-screen"><p>Операция уже обработана.</p></section>';
-  const results = `<fieldset class="manual-options"><legend>Результаты по делам</legend>${op.cases.map(entry =>
-    `<label><input type="checkbox" data-manual-missing="${entry.number}" ${entry.result === 'missing' ? 'checked' : ''}> № ${entry.number} не найдено</label>`).join('')}</fieldset><p data-manual-status role="status"></p>`;
-  return singleReturn(op.match,{extra:results,confirmAction:'manual-confirm-return'});
+  return singleReturn(op.match,{confirmAction:'manual-confirm-return'});
 }
 
 function manualDone() {
@@ -393,7 +426,10 @@ async function saveManual(change, after = refreshManual) {
     void syncManualEvents();
   } catch (error) {
     if (currentScreen === 'manual-return') refreshManual();
-    manualNotice(error instanceof DOMException ? 'Не удалось сохранить изменение.' : error.message);
+    const message = error instanceof DOMException ? 'Не удалось сохранить изменение.' : error.message;
+    const alert = document.querySelector('.manual-correction[open] [role=alert]');
+    if (alert) alert.textContent = message;
+    else manualNotice(message);
   } finally { manualWritePending = false; }
 }
 
@@ -408,32 +444,104 @@ function manualSearchResult(number,match) {
   app.querySelector('#preview').innerHTML = manualResultView(manualResult);
 }
 
-function manualChange(event) {
-  const input = event.target;
-  if (input.name === 'manual-pick') {
-    const count = app.querySelectorAll('[name=manual-pick]:checked').length;
-    app.querySelector('[data-action=manual-begin]').disabled = count === 0;
-    app.querySelector('[data-pick-label]').textContent = count === 1 ? 'Забрать дело' : 'Забрать дела ('+count+')';
+function updateManualPick() {
+  const count = app.querySelectorAll('[name=manual-pick]:checked').length;
+  app.querySelector('[data-action=manual-begin]').disabled = count === 0;
+  app.querySelector('[data-pick-label]').textContent = count === 1 ? 'Забрать дело' : 'Забрать дела ('+count+')';
+}
+
+// Recheck the version shown in the popover against the latest IndexedDB snapshot.
+function manualActionTarget(state,button) {
+  const session = state.active;
+  const item = session?.items.find(entry => entry.number === Number(button.dataset.number));
+  if (!item || session.id !== button.dataset.session || state.sequence !== Number(button.dataset.sequence)
+      || !manualCaseActions(item,session).includes(button.dataset.action.slice('manual-'.length))) {
+    throw Error('Подборка изменилась. Откройте меню дела снова.');
   }
-  if (!input.matches('[data-manual-missing]')) return;
-  if (manualWritePending) { refreshManual(); return; }
-  const id = manualOperationId;
-  const number = Number(input.dataset.manualMissing);
-  const result = input.checked ? 'missing' : 'extracted';
-  const confirmButton = app.querySelector('[data-action=manual-confirm-return]');
-  confirmButton.disabled = true;
-  document.querySelectorAll('[data-manual-missing]').forEach(box => { box.disabled = true; });
-  manualNotice('Сохраняем отметку…');
-  void saveManual(state => {
-    const entry = manualPending(state.active).find(op => op.id === id)?.cases.find(item => item.number === number);
-    if (!entry) throw Error('Операция недоступна.');
-    entry.result = result;
-  },() => {
-    confirmButton.disabled = false;
-    document.querySelectorAll('[data-manual-missing]').forEach(box => { box.disabled = false; });
-    manualNotice('Отметка сохранена.');
-    syncHeader();
+  return {session,item,op:manualOpenOp(item,session)};
+}
+
+function reviseManualResult(state,button,result) {
+  const {session,item,op} = manualActionTarget(state,button);
+  const {number,status,operationId,match} = item;
+  const correction = button.dataset.action === 'manual-correct';
+  const pendingCase = op?.cases.find(entry => entry.number === number);
+  const previous = pendingCase?.result === 'missing' ? 'missing' : status;
+  // Sessions saved before manual.9 have no resultEventId. Old pending marks
+  // were stored only in the operation, so link those to its start event.
+  const source = item.resultEventId ?? state.journal.findLast(event => event.sessionId === session.id &&
+    (pendingCase ? event.operationId === op.id && event.type === 'extraction_started'
+      : event.number === number && ['case_extracted','case_not_found','case_extraction_corrected'].includes(event.type)))?.id;
+  if (correction) {
+    const marker = state.extracted[number];
+    if (!['waiting','missing'].includes(result) || !marker || marker.folderId !== match.folderId ||
+        marker.at !== item.processedAt) throw Error('Изъятие изменилось. Откройте подборку повторно.');
+    delete state.extracted[number];
+  }
+  if (pendingCase) {
+    // Reopening an unselected sibling must not silently add it to the pick.
+    if (item.status === 'waiting') op.cases = op.cases.filter(entry => entry.number !== number);
+    else pendingCase.result = 'extracted';
+  } else {
+    item.status = result;
+    if (result === 'missing') item.processedAt = new Date().toISOString();
+    else {
+      delete item.processedAt;
+      delete item.operationId;
+    }
+  }
+  const folderStatus = op ? 'pending' : session.operations.some(entry =>
+    entry.folderId === match.folderId && entry.status === 'returned') ? 'returned' : 'shelf';
+  item.resultEventId = manualEvent(state,session,correction ? 'case_extraction_corrected' : 'case_search_reopened',{
+    number,folderId:match.folderId,operationId:op?.id ?? operationId,correctedEventId:source,
+    previousStatus:previous,newStatus:item.status,folderStatus,
+    reason:correction ? (result === 'waiting' ? 'left_in_folder' : 'not_found') : 'repeat_search'
   });
+}
+
+function showManualCorrection(button) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'manual-correction';
+  dialog.setAttribute('aria-labelledby','correction-title');
+  dialog.setAttribute('aria-describedby','correction-case correction-info');
+  dialog.innerHTML = `<form>
+    <h2 id="correction-title">Исправить результат</h2>
+    <p id="correction-case">Дело № ${Number(button.dataset.number)}</p>
+    <p id="correction-prompt">Укажите фактическое состояние дела.</p>
+    <fieldset aria-labelledby="correction-prompt">
+      <label><input type="radio" name="result" value="waiting" required>
+        <span><strong>Дело осталось в папке</strong><small>Изъятие подтверждено ошибочно.</small></span></label>
+      <label><input type="radio" name="result" value="missing" required>
+        <span><strong>Дело не найдено</strong><small>Ошибочно зарегистрировано изъятие.</small></span></label>
+    </fieldset>
+    <p id="correction-info">${singleIcon('info')}<span>Исправление допускается, если дело фактически не изъято, а папка находится на своём месте.</span></p>
+    <p class="notice-error" role="alert"></p>
+    <button class="primary single-action" type="submit" disabled>Подтвердить исправление</button>
+    <button class="single-action manual-outline" type="button">Отмена</button>
+  </form>`;
+  const form = dialog.querySelector('form');
+  const submit = form.querySelector('[type=submit]');
+  form.addEventListener('change',() => { submit.disabled = !form.elements.result.value || manualWritePending; });
+  const cancel = form.querySelector('[type=button]');
+  cancel.addEventListener('click',() => dialog.close());
+  dialog.addEventListener('cancel',event => { if (manualWritePending) event.preventDefault(); });
+  dialog.addEventListener('close',() => dialog.remove(),{once:true});
+  form.addEventListener('submit',event => {
+    event.preventDefault();
+    const result = form.elements.result.value;
+    if (!dialog.open || !result || manualWritePending) return;
+    submit.disabled = cancel.disabled = true;
+    form.querySelector('fieldset').disabled = true;
+    void saveManual(state => reviseManualResult(state,button,result),() => {
+      dialog.close();
+      refreshManual();
+    }).finally(() => {
+      submit.disabled = cancel.disabled = false;
+      form.querySelector('fieldset').disabled = false;
+    });
+  });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 function handleManualAction(button) {
@@ -441,6 +549,18 @@ function handleManualAction(button) {
   const action = button.dataset.action;
   const number = Number(button.dataset.number);
   switch (action) {
+    case 'manual-navigation': return openGuidance();
+    case 'manual-route-settings': {
+      const startNodeId=app.querySelector('#route-position').value;
+      const blockedIds=[...app.querySelectorAll('[name=closure]:checked')].map(box=>box.value);
+      return void saveManual(state=>{
+        updateSessionRoute(state,{startNodeId,blockedIds,skippedFolderIds:[]});
+      },openGuidance);
+    }
+    case 'manual-arrived':
+      return void saveManual(state=>{
+        updateSessionRoute(state,{startNodeId:routeLayer.startNodeId});
+      },showManualList);
     case 'manual-choice': return render('manual-choice');
     case 'manual-search':
       manualResult = null;
@@ -465,7 +585,11 @@ function handleManualAction(button) {
       const number = record.number;
       const boxes = [...app.querySelectorAll('[name=manual-pick]')];
       const numbers = boxes.length ? boxes.filter(box => box.checked).map(box => Number(box.value)) : [number];
-      return void saveManual(state => beginManualOperation(state,number,numbers), id => {
+      return void saveManual(state => {
+        const id=beginManualOperation(state,number,numbers);
+        state.active.operations.find(op=>op.id===id).guided=button.hasAttribute('data-guided');
+        return id;
+      }, id => {
         manualOperationId = id;
         render('manual-return');
       });
@@ -473,6 +597,7 @@ function handleManualAction(button) {
     case 'manual-confirm-return': {
       const id = manualOperationId;
       return void saveManual(state => finishManualOperation(state,id), () => {
+        if (manualState.active.operations.find(op=>op.id===id)?.guided) return openGuidance();
         showManualList();
         manualNotice('Папка возвращена.');
       });
@@ -488,12 +613,14 @@ function handleManualAction(button) {
       setTimeout(() => URL.revokeObjectURL(url),1000);
       return;
     }
+    case 'manual-retry':
+      return void saveManual(state => reviseManualResult(state,button,'waiting'));
+    case 'manual-correct':
+      return showManualCorrection(button);
     case 'manual-cancel':
       if (!confirm('Подтвердите, что папка на полке, а ни одно дело из этой операции не изъято.')) return;
       return void saveManual(state => {
-        const session = state.active;
-        const item = session?.items.find(value => value.number === number);
-        const op = manualPending(session).find(value => value.id === item?.operationId);
+        const {session,op} = manualActionTarget(state,button);
         if (!op) throw Error('Операция уже обработана.');
         op.status = 'cancelled';
         op.cancelledAt = new Date().toISOString();
@@ -501,26 +628,31 @@ function handleManualAction(button) {
           const current = session.items.find(value => value.number === entry.number);
           current.status = 'waiting';
           delete current.operationId;
+          delete current.resultEventId;
         }
         manualEvent(state,session,'extraction_cancelled',{operationId:op.id,folderId:op.folderId});
       });
     case 'manual-remove':
     case 'manual-missing': {
       const item = manualItem(number);
-      if (action === 'manual-missing' && item?.status === 'waiting' && !confirm('Подтвердите, что дело не найдено и папку не снимали.')) return;
+      if (action === 'manual-missing' && item?.status === 'waiting' && !manualOpenOp(item) && !confirm('Подтвердите, что дело не найдено и папку не снимали.')) return;
       return void saveManual(state => {
-        const session = state.active;
-        const current = session?.items.find(value => value.number === number);
-        if (!current) throw Error('Дело не входит в подборку.');
-        const op = manualPending(session).find(value => value.folderId === current.match?.folderId);
-        if (action === 'manual-missing' && current.status === 'started' && op) {
-          op.cases.find(entry => entry.number === number).result = 'missing';
+        const {session,item:current,op} = manualActionTarget(state,button);
+        if (action === 'manual-missing' && op) {
+          const entry = op.cases.find(value => value.number === number);
+          if (entry) entry.result = 'missing';
+          else op.cases.push({number,result:'missing'});
+          current.resultEventId = manualEvent(state,session,'case_missing_marked',{number,folderId:op.folderId,operationId:op.id});
           return;
         }
-        if (current.status !== 'waiting' || op) throw Error('Сначала завершите операцию с папкой.');
-        if (action === 'manual-remove') session.items = session.items.filter(value => value.number !== number);
-        else { current.status = 'missing'; current.processedAt = new Date().toISOString(); }
-        manualEvent(state,session,action === 'manual-remove' ? 'case_removed' : 'case_not_found',{number,folderId:current.match?.folderId});
+        if (action === 'manual-remove') {
+          session.items = session.items.filter(value => value.number !== number);
+          manualEvent(state,session,'case_removed',{number,folderId:current.match?.folderId});
+        } else {
+          current.status = 'missing';
+          current.processedAt = new Date().toISOString();
+          current.resultEventId = manualEvent(state,session,'case_not_found',{number,folderId:current.match.folderId});
+        }
       });
     }
     case 'manual-finish':
@@ -543,6 +675,16 @@ async function syncManualEvents() {
   if (!endpoint || !navigator.onLine || manualSyncRunning || !manualState) return;
   manualSyncRunning = true;
   try {
+    if (navigator.locks) await navigator.locks.request('warehouse-outbox:'+manualKey,() => sendManualQueue(endpoint));
+    else await sendManualQueue(endpoint);
+    if (currentScreen === 'manual-done') refreshManual();
+  } catch { /* The unacknowledged entry remains available for retry. */ }
+  finally { manualSyncRunning = false; }
+}
+
+async function sendManualQueue(endpoint) {
+    // Another tab may already have acknowledged the first queued event.
+    await loadManualState();
     while (true) {
       const job = manualState.queue.find(entry => entry.status !== 'synced');
       if (!job) break;
@@ -552,7 +694,7 @@ async function syncManualEvents() {
       const timer = setTimeout(() => controller.abort(),10000);
       try {
         const response = await fetch(endpoint,{method:'POST',credentials:'same-origin',
-          headers:{'Content-Type':'application/json'},body:JSON.stringify(event),signal:controller.signal});
+          headers:{'Content-Type':'application/json','Idempotency-Key':event.id},body:JSON.stringify(event),signal:controller.signal});
         accepted = response.ok && (await response.json()).acknowledged === event.id;
       } catch { /* Leave the event in the outbox for the next attempt. */ }
       finally { clearTimeout(timer); }
@@ -566,12 +708,76 @@ async function syncManualEvents() {
       });
       if (!accepted) break;
     }
-    if (currentScreen === 'manual-done') refreshManual();
-  } catch { /* The unacknowledged entry remains available for retry. */ }
-  finally { manualSyncRunning = false; }
 }
 window.addEventListener('online',syncManualEvents);
 document.addEventListener('visibilitychange',() => {
   if (!document.hidden) void syncManualEvents();
 });
 setInterval(() => { if (!document.hidden) void syncManualEvents(); },30000);
+
+function openGuidance() {
+  const pending=manualPending(manualState.active)[0];
+  showManualList();
+  if (pending) {
+    manualOperationId=pending.id;
+    record=pending.match;
+    return render('manual-return');
+  }
+  render('manual-route');
+}
+
+function routeControls(nav) {
+  const positions=new Map([[routeLayer.startNodeId,'Старт'],['west','Начало прохода 2'],['east','Начало прохода 3'],
+    ['c2-1180','Конец прохода 2'],['c3-1180','Конец прохода 3']]);
+  for (const [key,id] of Object.entries(routeLayer.bindings)) {
+    const label=key.replace(':',' · ряд ');
+    positions.set(id,positions.has(id)?positions.get(id)+' / '+label:label);
+  }
+  const closures=new Map([['west-c2-792','Вход в проход 2'],['east-c3-825','Вход в проход 3'],
+    ['east-exit','Вход к 05Б справа'],['south-1460-south-1380','К стеллажам 13–15'],
+    ...routeLayer.aisles.map(a=>[a.id,a.accessibleRackSides.join(' / ')+' ('+a.id+')'])]);
+  return `<details class="walk-settings"><summary>Я в другом месте или проход закрыт</summary>
+    <label>Откуда продолжить<select id="route-position">${[...positions].map(([id,label])=>
+      `<option value="${id}" ${id===nav.startNodeId?'selected':''}>${label}</option>`).join('')}</select></label>
+    <fieldset><legend>Закрытые проходы</legend>${[...closures].map(([id,label])=>
+      `<label><input type="checkbox" name="closure" value="${id}" ${nav.blockedIds?.includes(id)?'checked':''}> ${label}</label>`).join('')}</fieldset>
+    ${manualButton('Пересчитать маршрут','manual-route-settings')}</details>`;
+}
+
+function walkMap(nav,stop) {
+  const points=nav.segments.slice(0,stop?.segmentEnd ?? nav.segments.length).flatMap(s=>s.geometry);
+  const target=routeLayer.nodes.find(n=>n.id===(stop?.accessNodeId ?? nav.finishNodeId));
+  const coords=points.map(([x,y])=>[x*1930,y*1320].join(',')).join(' ');
+  const path=`<svg class="walk-line" viewBox="0 0 1930 1320" aria-label="Путь к цели">
+    <polyline points="${coords}" stroke="white" stroke-width="16"/>
+    <polyline points="${coords}" stroke="#005bcc" stroke-width="9"/>
+    <circle cx="${target.x*1930}" cy="${target.y*1320}" r="12" fill="#005bcc" stroke="white" stroke-width="4"/></svg>`;
+  if (stop) return warehouseMap(record).replace('<span class="pin"',path+'<span class="pin"');
+  return `<section class="warehouse-map"><div class="map"><div class="map-layer"><img src="plan.jpg" alt="Возврат к старту">${path}</div></div></section>`;
+}
+
+function routeScreen() {
+  const session=manualState.active;
+  const nav=session.navigation;
+  const title=label=>`<h1 data-screen-heading tabindex="-1">${label}</h1>`;
+  const panel=body=>`<section class="photo-screen">${body}</section>`;
+  if (!routeLayer || !nav) return panel(title('Схема недоступна')+'Повторите подготовку устройства.'+manualButton('В подборку','manual-list'));
+  if (nav.stage==='calculating') return panel(title('Рассчитываем маршрут…'));
+  const controls=routeControls(nav);
+  if (!warehouseRouting.validateRoute({route:nav,navigationModel:routeLayer,selection:session,catalog}).valid)
+    return panel(title('Нужно пересчитать маршрут')+controls+manualButton('В подборку','manual-list'));
+  const stop=nav.stops[0];
+  const exceptions=[...nav.unroutableCases,...nav.skippedCases];
+  const note=exceptions.length?'Требуют проверки: '+exceptions.map(e=>'№ '+singleText(e.number)).join(', '):'';
+  if (!stop && nav.startNodeId===nav.finishNodeId)
+    return panel(title(note?'Нет доступных остановок':'Вы на старте')+note+controls+manualButton('В подборку','manual-list'));
+  const folder=stop?.folders[0];
+  if (folder) record=manualItem(folder.cases[0]).match;
+  const done=new Set(session.operations.filter(o=>o.status==='returned').map(o=>routeLayer.bindings[o.match.rack.slice(2)+(o.match.side??'')+':'+o.match.row]));
+  done.delete(undefined);
+  for(const s of nav.stops) done.delete(s.accessNodeId);
+  const heading=stop?'Остановка '+(done.size+1)+' из '+(done.size+nav.stops.length):'Возвращение на старт';
+  const info=title(heading)+walkMap(nav,stop)+'<p class="walk-note">'+note+'</p>'+controls;
+  if (!stop) return panel(info+bottomAction('Я на старте','manual-arrived','home'));
+  return manualLocation(info);
+}

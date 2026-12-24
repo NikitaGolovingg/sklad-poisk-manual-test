@@ -1,4 +1,4 @@
-const release = {"version":"0.3.0-manual.6","files":{"index.html":"8714863a230ceade107d787b68e0e9a6cae999b0aeb5bdc2238c21b557ef59ff","style.css":"7cc1d506a5ae0e55ff2dfcb70784b97edcb5d463da7da3746264559868f6527c","package-config.js":"117ed41a25102fc7e0f91e07a21347f1185d0602021a27a00926a9b365f295e7","single-case.js":"c09ebdcee17d2a63c417a5ae26aa6067418ef24c346726e43545ad34bb743999","app.js":"cf7773ddaf1fe1cd3439615f0db0d28d06f54c7c1fa0a813708ddcdb87016639","manual-batch.js":"7a5e6dfab0570a35cabf9931e392fb6c536cf7d5954fce8e2f5918c50b2ee695","plan.jpg":"208ceddc2641a947950cb0a1acd8b710371e60b4695b735c4b21954051dece09","nopriz.png":"b928873419a25e892ee2d72e693c152053e9b92b705e82d311a8d0cabfbcfc30","demo-shelf.jpg":"a88daa528ad10e6c6ded33bcb9057f92dcbd693ddc6035e7c0d2c858467ac3ef"},"privateCatalog":false,"workingOnly":true,"workerHash":"59705f965d99ebb2c20a652fff3d029eebe4918c176c3fb00972eb65202b40f9","id":"4e198f4a89ace7f01690b905104b66907a3979e0c296184215c4de526a7df046"};
+const release = {"version":"0.3.0-route.2","files":{"index.html":"37109c9d36165e4d526a24e582314f861e9e9f1c4ae30e7891357c2abd3a4303","style.css":"b8d39657168c0d2c91837ca8d48d88b1a39e8ef5d69725c66ea3bba584b362bd","package-config.js":"5f219c185df99796ea9b70e86f64440282fc38771a94ddb8c7977247a362de28","single-case.js":"ca2fe4e4a2ea68ca368b3777d19cf622a9019dbbfa2a77ac3e1d5853d25502a5","app.js":"69514c2a0c45cdb9311f022052fffcafcf9e4b85be1e834f0287fd0d73988780","manual-batch.js":"ab7c6b8a998480b346faa15737d485ee3ee164f73cd5d76662bd7ef24aca40a1","warehouse-route.js":"e8865cbae145aa00e778a609bc287163ee9cceaf7cf016545811a56a6d74dabe","warehouse-navigation.json":"82090a17cf44dbdc504716e53d0f4a1f4d854c58ee5e1440ccaffb27c4a33422","route-session.js":"ea735399fa8f755177535cf7e8e0e6751656062de8b0ea816b05b20c9a1c0175","navigation.html":"34d0a680de9242462903f773181b1142c2dfa0334156e3b7a4e1a8b567adca14","navigation-lab.js":"196eab18df31c04be99fa0448788324774f8be189fbce1cfb4e4955ce386b852","plan.jpg":"208ceddc2641a947950cb0a1acd8b710371e60b4695b735c4b21954051dece09","nopriz.png":"b928873419a25e892ee2d72e693c152053e9b92b705e82d311a8d0cabfbcfc30","demo-shelf.jpg":"a88daa528ad10e6c6ded33bcb9057f92dcbd693ddc6035e7c0d2c858467ac3ef"},"privateCatalog":false,"workingOnly":true,"workerHash":"9358a9a5ed9142ba62cf8e836a9723820d3a84dc6e2f17582586277de9385c71","id":"d13747b7af75ee64f4b733f2aca07bb59878d0529b8c56449d8420904151ffd4"};
 const warehousePackage = {
   // The worker reports the validated release actually used by this page.
   cacheName: null,
@@ -8,7 +8,7 @@ const warehousePackage = {
   // Pixel coordinates in app.js are approved for this specific 1930 × 1320 map.
   mapHash: '208ceddc2641a947950cb0a1acd8b710371e60b4695b735c4b21954051dece09',
   manualSyncEndpoint: null,
-  resources: ['index.html', 'style.css', 'package-config.js', 'single-case.js', 'app.js', 'manual-batch.js',
+  resources: ['index.html', 'style.css', 'package-config.js', 'single-case.js', 'app.js', 'manual-batch.js','warehouse-route.js','warehouse-navigation.json','route-session.js','navigation.html','navigation-lab.js',
     'plan.jpg', 'nopriz.png', 'demo-shelf.jpg'],
   validCatalog(catalog) {
     return catalog?.schema === 2 && !catalog.demo && this.validFolderCatalog(catalog);
@@ -83,6 +83,7 @@ const warehousePackage = {
     return {...item, number, neighbors, shelfEnd:catalog.shelfEnds?.[key]};
   }
 };
+if (typeof module !== 'undefined') module.exports = warehousePackage;
 
 // build.cjs prepends release metadata and package-config.js to this worker.
 const scope = self.registration.scope;
@@ -281,7 +282,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
   const navigation = request.mode === 'navigate';
-  const name = navigation ? 'index.html' : request.url.slice(scope.length);
+  const lab = new URL(request.url).pathname === new URL(url('navigation.html')).pathname;
+  const name = navigation ? (lab ? 'navigation.html' : 'index.html') : request.url.slice(scope.length);
   if (!resources.includes(name)) return;
   event.respondWith((async () => {
     if (navigation && clientVersions.size > 20) {

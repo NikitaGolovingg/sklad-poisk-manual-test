@@ -7,7 +7,7 @@ const warehousePackage = {
   // Pixel coordinates in app.js are approved for this specific 1930 × 1320 map.
   mapHash: '208ceddc2641a947950cb0a1acd8b710371e60b4695b735c4b21954051dece09',
   manualSyncEndpoint: null,
-  resources: ['index.html', 'style.css', 'package-config.js', 'single-case.js', 'app.js', 'manual-batch.js',
+  resources: ['index.html', 'style.css', 'package-config.js', 'single-case.js', 'app.js', 'manual-batch.js','warehouse-route.js','warehouse-navigation.json','route-session.js','navigation.html','navigation-lab.js',
     'plan.jpg', 'nopriz.png', 'demo-shelf.jpg'],
   validCatalog(catalog) {
     return catalog?.schema === 2 && !catalog.demo && this.validFolderCatalog(catalog);
@@ -82,3 +82,4 @@ const warehousePackage = {
     return {...item, number, neighbors, shelfEnd:catalog.shelfEnds?.[key]};
   }
 };
+if (typeof module !== 'undefined') module.exports = warehousePackage;

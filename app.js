@@ -75,7 +75,7 @@ function goBack() {
     return;
   }
   currentScreen = previous.screen;
-  if (currentScreen === 'manual-list' || currentScreen === 'manual-choice') app.innerHTML = views[currentScreen]();
+  if (currentScreen === 'manual-route' || currentScreen === 'manual-list' || currentScreen === 'manual-choice') app.innerHTML = views[currentScreen]();
   else app.replaceChildren(previous.content);
   syncHeader();
   window.scrollTo(0,previous.scrollY);
@@ -189,6 +189,7 @@ const views = {
   'manual-choice':manualChoice,
   'manual-search':() => searchScreen(true),
   'manual-list':manualList,
+  'manual-route':routeScreen,
   'manual-location':manualLocation,
   'manual-return':manualReturn,
   'manual-done':manualDone,
@@ -325,7 +326,7 @@ app.addEventListener('click', event => {
 
 app.addEventListener('change', async event => {
   const input = event.target;
-  if (input.name === 'manual-pick' || input.matches('[data-manual-missing]')) return manualChange(event);
+  if (input.name === 'manual-pick') return updateManualPick();
   if (input.id !== 'catalog-file' || !input.files.length) return;
   const file = input.files[0];
   const button = app.querySelector('[data-action=import-catalog]');
@@ -351,6 +352,7 @@ app.addEventListener('change', async event => {
     usingImportedCatalog = true;
     await retainManualCatalog(imported).catch(() => { manualStorageError = true; });
     await loadManualState();
+    await initializeWarehouseRoute();
     try { localStorage.setItem(importRequiredKey, 'yes'); } catch { /* Optional pilot guard. */ }
     document.querySelector('#app-status').textContent = 'Готово к работе без интернета';
     render('home',{focus:false});
@@ -431,6 +433,7 @@ async function startRelease(active) {
   if (!await loadCatalog(active)) return requireCatalog();
   await retainManualCatalog(catalog).catch(() => { manualStorageError = true; });
   await loadManualState();
+  await initializeWarehouseRoute();
   render('home',{focus:false});
   void syncManualEvents();
 }

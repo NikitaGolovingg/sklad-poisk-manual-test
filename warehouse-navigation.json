@@ -1,0 +1,2407 @@
+{
+  "version": "1.1",
+  "map": {
+    "width": 1930,
+    "height": 1320,
+    "sha256": "208ceddc2641a947950cb0a1acd8b710371e60b4695b735c4b21954051dece09"
+  },
+  "startNodeId": "start",
+  "scale": {
+    "x": 1,
+    "y": 1,
+    "unit": "map_units"
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "x": 0.34300518,
+      "y": 0.61515152,
+      "type": "start",
+      "available": true
+    },
+    {
+      "id": "bend",
+      "x": 0.43264249,
+      "y": 0.61515152,
+      "type": "junction",
+      "available": true
+    },
+    {
+      "id": "north",
+      "x": 0.43264249,
+      "y": 0.52424242,
+      "type": "junction",
+      "available": true
+    },
+    {
+      "id": "west",
+      "x": 0.75647668,
+      "y": 0.52424242,
+      "type": "junction",
+      "available": true
+    },
+    {
+      "id": "east",
+      "x": 0.87720207,
+      "y": 0.52424242,
+      "type": "junction",
+      "available": true
+    },
+    {
+      "id": "c2-792",
+      "x": 0.75647668,
+      "y": 0.6,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "M6-1376",
+      "x": 0.71295337,
+      "y": 0.6,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M6-1320",
+      "x": 0.68393782,
+      "y": 0.6,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M6-1264",
+      "x": 0.65492228,
+      "y": 0.6,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M6-1206",
+      "x": 0.62487047,
+      "y": 0.6,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-860",
+      "x": 0.75647668,
+      "y": 0.65151515,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "M7-1376",
+      "x": 0.71295337,
+      "y": 0.65151515,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M7-1320",
+      "x": 0.68393782,
+      "y": 0.65151515,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M7-1264",
+      "x": 0.65492228,
+      "y": 0.65151515,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M7-1206",
+      "x": 0.62487047,
+      "y": 0.65151515,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-931",
+      "x": 0.75647668,
+      "y": 0.70530303,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "M8-1376",
+      "x": 0.71295337,
+      "y": 0.70530303,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M8-1320",
+      "x": 0.68393782,
+      "y": 0.70530303,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M8-1264",
+      "x": 0.65492228,
+      "y": 0.70530303,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M8-1206",
+      "x": 0.62487047,
+      "y": 0.70530303,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-1000.5",
+      "x": 0.75647668,
+      "y": 0.75795455,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "M9-1376",
+      "x": 0.71295337,
+      "y": 0.75795455,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M9-1320",
+      "x": 0.68393782,
+      "y": 0.75795455,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M9-1264",
+      "x": 0.65492228,
+      "y": 0.75795455,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M9-1206",
+      "x": 0.62487047,
+      "y": 0.75795455,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-1070",
+      "x": 0.75647668,
+      "y": 0.81060606,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "M10-1376",
+      "x": 0.71295337,
+      "y": 0.81060606,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M10-1320",
+      "x": 0.68393782,
+      "y": 0.81060606,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M10-1264",
+      "x": 0.65492228,
+      "y": 0.81060606,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M10-1206",
+      "x": 0.62487047,
+      "y": 0.81060606,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-1142",
+      "x": 0.75647668,
+      "y": 0.86515152,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "M11-1376",
+      "x": 0.71295337,
+      "y": 0.86515152,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M11-1320",
+      "x": 0.68393782,
+      "y": 0.86515152,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M11-1264",
+      "x": 0.65492228,
+      "y": 0.86515152,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "M11-1206",
+      "x": 0.62487047,
+      "y": 0.86515152,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-825",
+      "x": 0.75647668,
+      "y": 0.625,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "W1-1515",
+      "x": 0.78497409,
+      "y": 0.625,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "W1-1571",
+      "x": 0.81398964,
+      "y": 0.625,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c3-825",
+      "x": 0.87720207,
+      "y": 0.625,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "E1-1627",
+      "x": 0.84300518,
+      "y": 0.625,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-916.5",
+      "x": 0.75647668,
+      "y": 0.69431818,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "W2-1515",
+      "x": 0.78497409,
+      "y": 0.69431818,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "W2-1571",
+      "x": 0.81398964,
+      "y": 0.69431818,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c3-916.5",
+      "x": 0.87720207,
+      "y": 0.69431818,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "E2-1627",
+      "x": 0.84300518,
+      "y": 0.69431818,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-987",
+      "x": 0.75647668,
+      "y": 0.74772727,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "W3-1515",
+      "x": 0.78497409,
+      "y": 0.74772727,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "W3-1571",
+      "x": 0.81398964,
+      "y": 0.74772727,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c3-987",
+      "x": 0.87720207,
+      "y": 0.74772727,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "E3-1627",
+      "x": 0.84300518,
+      "y": 0.74772727,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-1059",
+      "x": 0.75647668,
+      "y": 0.80227273,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "W4-1515",
+      "x": 0.78497409,
+      "y": 0.80227273,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "W4-1571",
+      "x": 0.81398964,
+      "y": 0.80227273,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c3-1059",
+      "x": 0.87720207,
+      "y": 0.80227273,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "E4-1627",
+      "x": 0.84300518,
+      "y": 0.80227273,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-1129.5",
+      "x": 0.75647668,
+      "y": 0.85568182,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "W5-1515",
+      "x": 0.78497409,
+      "y": 0.85568182,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "W5-1571",
+      "x": 0.81398964,
+      "y": 0.85568182,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c3-1129.5",
+      "x": 0.87720207,
+      "y": 0.85568182,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "E5-1627",
+      "x": 0.84300518,
+      "y": 0.85568182,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "c2-1180",
+      "x": 0.75647668,
+      "y": 0.89393939,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "c3-1180",
+      "x": 0.87720207,
+      "y": 0.89393939,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "south-1460",
+      "x": 0.7564766839378239,
+      "y": 0.9196969696969697,
+      "type": "entry",
+      "available": true
+    },
+    {
+      "id": "south-1380",
+      "x": 0.7150259067357513,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1376",
+      "x": 0.7129533678756477,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1330",
+      "x": 0.689119170984456,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1320",
+      "x": 0.6839378238341969,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1280",
+      "x": 0.6632124352331606,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1264",
+      "x": 0.6549222797927461,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1217",
+      "x": 0.6305699481865285,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1206",
+      "x": 0.6248704663212435,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1167",
+      "x": 0.6046632124352331,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1117",
+      "x": 0.5787564766839378,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1515",
+      "x": 0.7849740932642487,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1571",
+      "x": 0.8139896373056995,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1627",
+      "x": 0.8430051813471503,
+      "y": 0.9196969696969697,
+      "type": "service_access",
+      "available": true
+    },
+    {
+      "id": "south-1693",
+      "x": 0.8772020725388601,
+      "y": 0.9196969696969697,
+      "type": "entry",
+      "available": true
+    }
+  ],
+  "edges": [
+    {
+      "id": "start-bend",
+      "from": "start",
+      "to": "bend",
+      "length": 173,
+      "type": "fixed",
+      "corridor": "1",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "bend-north",
+      "from": "bend",
+      "to": "north",
+      "length": 120,
+      "type": "fixed",
+      "corridor": "1",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "north-west",
+      "from": "north",
+      "to": "west",
+      "length": 625,
+      "type": "fixed",
+      "corridor": "1",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "west-east",
+      "from": "west",
+      "to": "east",
+      "length": 233,
+      "type": "fixed",
+      "corridor": "1",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-792-M6-1376",
+      "from": "c2-792",
+      "to": "M6-1376",
+      "length": 84,
+      "type": "mobile_aisle",
+      "corridor": "M6",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M6"
+    },
+    {
+      "id": "M6-1376-M6-1320",
+      "from": "M6-1376",
+      "to": "M6-1320",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M6",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M6"
+    },
+    {
+      "id": "M6-1320-M6-1264",
+      "from": "M6-1320",
+      "to": "M6-1264",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M6",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M6"
+    },
+    {
+      "id": "M6-1264-M6-1206",
+      "from": "M6-1264",
+      "to": "M6-1206",
+      "length": 58,
+      "type": "mobile_aisle",
+      "corridor": "M6",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M6"
+    },
+    {
+      "id": "c2-860-M7-1376",
+      "from": "c2-860",
+      "to": "M7-1376",
+      "length": 84,
+      "type": "mobile_aisle",
+      "corridor": "M7",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M7"
+    },
+    {
+      "id": "M7-1376-M7-1320",
+      "from": "M7-1376",
+      "to": "M7-1320",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M7",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M7"
+    },
+    {
+      "id": "M7-1320-M7-1264",
+      "from": "M7-1320",
+      "to": "M7-1264",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M7",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M7"
+    },
+    {
+      "id": "M7-1264-M7-1206",
+      "from": "M7-1264",
+      "to": "M7-1206",
+      "length": 58,
+      "type": "mobile_aisle",
+      "corridor": "M7",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M7"
+    },
+    {
+      "id": "c2-931-M8-1376",
+      "from": "c2-931",
+      "to": "M8-1376",
+      "length": 84,
+      "type": "mobile_aisle",
+      "corridor": "M8",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M8"
+    },
+    {
+      "id": "M8-1376-M8-1320",
+      "from": "M8-1376",
+      "to": "M8-1320",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M8",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M8"
+    },
+    {
+      "id": "M8-1320-M8-1264",
+      "from": "M8-1320",
+      "to": "M8-1264",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M8",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M8"
+    },
+    {
+      "id": "M8-1264-M8-1206",
+      "from": "M8-1264",
+      "to": "M8-1206",
+      "length": 58,
+      "type": "mobile_aisle",
+      "corridor": "M8",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M8"
+    },
+    {
+      "id": "c2-1000.5-M9-1376",
+      "from": "c2-1000.5",
+      "to": "M9-1376",
+      "length": 84,
+      "type": "mobile_aisle",
+      "corridor": "M9",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M9"
+    },
+    {
+      "id": "M9-1376-M9-1320",
+      "from": "M9-1376",
+      "to": "M9-1320",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M9",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M9"
+    },
+    {
+      "id": "M9-1320-M9-1264",
+      "from": "M9-1320",
+      "to": "M9-1264",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M9",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M9"
+    },
+    {
+      "id": "M9-1264-M9-1206",
+      "from": "M9-1264",
+      "to": "M9-1206",
+      "length": 58,
+      "type": "mobile_aisle",
+      "corridor": "M9",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M9"
+    },
+    {
+      "id": "c2-1070-M10-1376",
+      "from": "c2-1070",
+      "to": "M10-1376",
+      "length": 84,
+      "type": "mobile_aisle",
+      "corridor": "M10",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M10"
+    },
+    {
+      "id": "M10-1376-M10-1320",
+      "from": "M10-1376",
+      "to": "M10-1320",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M10",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M10"
+    },
+    {
+      "id": "M10-1320-M10-1264",
+      "from": "M10-1320",
+      "to": "M10-1264",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M10",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M10"
+    },
+    {
+      "id": "M10-1264-M10-1206",
+      "from": "M10-1264",
+      "to": "M10-1206",
+      "length": 58,
+      "type": "mobile_aisle",
+      "corridor": "M10",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M10"
+    },
+    {
+      "id": "c2-1142-M11-1376",
+      "from": "c2-1142",
+      "to": "M11-1376",
+      "length": 84,
+      "type": "mobile_aisle",
+      "corridor": "M11",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M11"
+    },
+    {
+      "id": "M11-1376-M11-1320",
+      "from": "M11-1376",
+      "to": "M11-1320",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M11",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M11"
+    },
+    {
+      "id": "M11-1320-M11-1264",
+      "from": "M11-1320",
+      "to": "M11-1264",
+      "length": 56,
+      "type": "mobile_aisle",
+      "corridor": "M11",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M11"
+    },
+    {
+      "id": "M11-1264-M11-1206",
+      "from": "M11-1264",
+      "to": "M11-1206",
+      "length": 58,
+      "type": "mobile_aisle",
+      "corridor": "M11",
+      "direction": "both",
+      "available": true,
+      "aisleId": "M11"
+    },
+    {
+      "id": "c2-825-W1-1515",
+      "from": "c2-825",
+      "to": "W1-1515",
+      "length": 55,
+      "type": "service_access",
+      "corridor": "W1",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W1"
+    },
+    {
+      "id": "W1-1515-W1-1571",
+      "from": "W1-1515",
+      "to": "W1-1571",
+      "length": 56,
+      "type": "service_access",
+      "corridor": "W1",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W1"
+    },
+    {
+      "id": "c3-825-E1-1627",
+      "from": "c3-825",
+      "to": "E1-1627",
+      "length": 66,
+      "type": "service_access",
+      "corridor": "E1",
+      "direction": "both",
+      "available": true,
+      "aisleId": "E1"
+    },
+    {
+      "id": "c2-916.5-W2-1515",
+      "from": "c2-916.5",
+      "to": "W2-1515",
+      "length": 55,
+      "type": "service_access",
+      "corridor": "W2",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W2"
+    },
+    {
+      "id": "W2-1515-W2-1571",
+      "from": "W2-1515",
+      "to": "W2-1571",
+      "length": 56,
+      "type": "service_access",
+      "corridor": "W2",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W2"
+    },
+    {
+      "id": "c3-916.5-E2-1627",
+      "from": "c3-916.5",
+      "to": "E2-1627",
+      "length": 66,
+      "type": "service_access",
+      "corridor": "E2",
+      "direction": "both",
+      "available": true,
+      "aisleId": "E2"
+    },
+    {
+      "id": "c2-987-W3-1515",
+      "from": "c2-987",
+      "to": "W3-1515",
+      "length": 55,
+      "type": "service_access",
+      "corridor": "W3",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W3"
+    },
+    {
+      "id": "W3-1515-W3-1571",
+      "from": "W3-1515",
+      "to": "W3-1571",
+      "length": 56,
+      "type": "service_access",
+      "corridor": "W3",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W3"
+    },
+    {
+      "id": "c3-987-E3-1627",
+      "from": "c3-987",
+      "to": "E3-1627",
+      "length": 66,
+      "type": "service_access",
+      "corridor": "E3",
+      "direction": "both",
+      "available": true,
+      "aisleId": "E3"
+    },
+    {
+      "id": "c2-1059-W4-1515",
+      "from": "c2-1059",
+      "to": "W4-1515",
+      "length": 55,
+      "type": "service_access",
+      "corridor": "W4",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W4"
+    },
+    {
+      "id": "W4-1515-W4-1571",
+      "from": "W4-1515",
+      "to": "W4-1571",
+      "length": 56,
+      "type": "service_access",
+      "corridor": "W4",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W4"
+    },
+    {
+      "id": "c3-1059-E4-1627",
+      "from": "c3-1059",
+      "to": "E4-1627",
+      "length": 66,
+      "type": "service_access",
+      "corridor": "E4",
+      "direction": "both",
+      "available": true,
+      "aisleId": "E4"
+    },
+    {
+      "id": "c2-1129.5-W5-1515",
+      "from": "c2-1129.5",
+      "to": "W5-1515",
+      "length": 55,
+      "type": "service_access",
+      "corridor": "W5",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W5"
+    },
+    {
+      "id": "W5-1515-W5-1571",
+      "from": "W5-1515",
+      "to": "W5-1571",
+      "length": 56,
+      "type": "service_access",
+      "corridor": "W5",
+      "direction": "both",
+      "available": true,
+      "aisleId": "W5"
+    },
+    {
+      "id": "c3-1129.5-E5-1627",
+      "from": "c3-1129.5",
+      "to": "E5-1627",
+      "length": 66,
+      "type": "service_access",
+      "corridor": "E5",
+      "direction": "both",
+      "available": true,
+      "aisleId": "E5"
+    },
+    {
+      "id": "west-c2-792",
+      "from": "west",
+      "to": "c2-792",
+      "length": 100,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-792-c2-825",
+      "from": "c2-792",
+      "to": "c2-825",
+      "length": 33,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-825-c2-860",
+      "from": "c2-825",
+      "to": "c2-860",
+      "length": 35,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-860-c2-916.5",
+      "from": "c2-860",
+      "to": "c2-916.5",
+      "length": 56.5,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-916.5-c2-931",
+      "from": "c2-916.5",
+      "to": "c2-931",
+      "length": 14.5,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-931-c2-987",
+      "from": "c2-931",
+      "to": "c2-987",
+      "length": 56,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-987-c2-1000.5",
+      "from": "c2-987",
+      "to": "c2-1000.5",
+      "length": 13.5,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-1000.5-c2-1059",
+      "from": "c2-1000.5",
+      "to": "c2-1059",
+      "length": 58.5,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-1059-c2-1070",
+      "from": "c2-1059",
+      "to": "c2-1070",
+      "length": 11,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-1070-c2-1129.5",
+      "from": "c2-1070",
+      "to": "c2-1129.5",
+      "length": 59.5,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-1129.5-c2-1142",
+      "from": "c2-1129.5",
+      "to": "c2-1142",
+      "length": 12.5,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-1142-c2-1180",
+      "from": "c2-1142",
+      "to": "c2-1180",
+      "length": 38,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "east-c3-825",
+      "from": "east",
+      "to": "c3-825",
+      "length": 133,
+      "type": "fixed",
+      "corridor": "3",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c3-825-c3-916.5",
+      "from": "c3-825",
+      "to": "c3-916.5",
+      "length": 91.5,
+      "type": "fixed",
+      "corridor": "3",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c3-916.5-c3-987",
+      "from": "c3-916.5",
+      "to": "c3-987",
+      "length": 70.5,
+      "type": "fixed",
+      "corridor": "3",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c3-987-c3-1059",
+      "from": "c3-987",
+      "to": "c3-1059",
+      "length": 72,
+      "type": "fixed",
+      "corridor": "3",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c3-1059-c3-1129.5",
+      "from": "c3-1059",
+      "to": "c3-1129.5",
+      "length": 70.5,
+      "type": "fixed",
+      "corridor": "3",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c3-1129.5-c3-1180",
+      "from": "c3-1129.5",
+      "to": "c3-1180",
+      "length": 50.5,
+      "type": "fixed",
+      "corridor": "3",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "c2-1180-south-1460",
+      "from": "c2-1180",
+      "to": "south-1460",
+      "length": 34,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1460-south-1380",
+      "from": "south-1460",
+      "to": "south-1380",
+      "length": 80,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1380-south-1376",
+      "from": "south-1380",
+      "to": "south-1376",
+      "length": 4,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1376-south-1330",
+      "from": "south-1376",
+      "to": "south-1330",
+      "length": 46,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1330-south-1320",
+      "from": "south-1330",
+      "to": "south-1320",
+      "length": 10,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1320-south-1280",
+      "from": "south-1320",
+      "to": "south-1280",
+      "length": 40,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1280-south-1264",
+      "from": "south-1280",
+      "to": "south-1264",
+      "length": 16,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1264-south-1217",
+      "from": "south-1264",
+      "to": "south-1217",
+      "length": 47,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1217-south-1206",
+      "from": "south-1217",
+      "to": "south-1206",
+      "length": 11,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1206-south-1167",
+      "from": "south-1206",
+      "to": "south-1167",
+      "length": 39,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1167-south-1117",
+      "from": "south-1167",
+      "to": "south-1117",
+      "length": 50,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1460-south-1515",
+      "from": "south-1460",
+      "to": "south-1515",
+      "length": 55,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1515-south-1571",
+      "from": "south-1515",
+      "to": "south-1571",
+      "length": 56,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1571-south-1627",
+      "from": "south-1571",
+      "to": "south-1627",
+      "length": 56,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "south-1627-south-1693",
+      "from": "south-1627",
+      "to": "south-1693",
+      "length": 66,
+      "type": "fixed",
+      "corridor": "2",
+      "direction": "both",
+      "available": true
+    },
+    {
+      "id": "east-exit",
+      "from": "south-1693",
+      "to": "c3-1180",
+      "length": 34,
+      "type": "fixed",
+      "corridor": "3",
+      "direction": "both",
+      "available": true,
+      "costFactor": 3
+    }
+  ],
+  "zones": [
+    {
+      "id": "north",
+      "type": "blocked",
+      "polygon": [
+        [
+          0.39689119,
+          0.02727273
+        ],
+        [
+          0.91398964,
+          0.02727273
+        ],
+        [
+          0.91398964,
+          0.48484848
+        ],
+        [
+          0.39689119,
+          0.48484848
+        ]
+      ]
+    },
+    {
+      "id": "west",
+      "type": "blocked",
+      "polygon": [
+        [
+          0.03471503,
+          0.54924242
+        ],
+        [
+          0.27668394,
+          0.54924242
+        ],
+        [
+          0.27668394,
+          0.95
+        ],
+        [
+          0.03471503,
+          0.95
+        ]
+      ]
+    },
+    {
+      "id": "southwest",
+      "type": "blocked",
+      "polygon": [
+        [
+          0.19378238,
+          0.69924242
+        ],
+        [
+          0.46891192,
+          0.69924242
+        ],
+        [
+          0.46891192,
+          0.94848485
+        ],
+        [
+          0.19378238,
+          0.94848485
+        ]
+      ]
+    },
+    {
+      "id": "rail-back",
+      "type": "blocked",
+      "polygon": [
+        [
+          0.46010363,
+          0.6280303
+        ],
+        [
+          0.60880829,
+          0.6280303
+        ],
+        [
+          0.60880829,
+          0.90530303
+        ],
+        [
+          0.46010363,
+          0.90530303
+        ]
+      ]
+    },
+    {
+      "id": "wall-west",
+      "type": "wall",
+      "polygon": [
+        [
+          0.3880829,
+          0.03333333
+        ],
+        [
+          0.40103627,
+          0.03333333
+        ],
+        [
+          0.40103627,
+          0.56363636
+        ],
+        [
+          0.3880829,
+          0.56363636
+        ]
+      ]
+    },
+    {
+      "id": "wall-east",
+      "type": "wall",
+      "polygon": [
+        [
+          0.91502591,
+          0.03787879
+        ],
+        [
+          0.93264249,
+          0.03787879
+        ],
+        [
+          0.93264249,
+          0.96212121
+        ],
+        [
+          0.91502591,
+          0.96212121
+        ]
+      ]
+    },
+    {
+      "id": "wall-south",
+      "type": "wall",
+      "polygon": [
+        [
+          0.02849741,
+          0.95378788
+        ],
+        [
+          0.92901554,
+          0.95378788
+        ],
+        [
+          0.92901554,
+          0.96590909
+        ],
+        [
+          0.02849741,
+          0.96590909
+        ]
+      ]
+    },
+    {
+      "id": "wall-inner",
+      "type": "wall",
+      "polygon": [
+        [
+          0.03108808,
+          0.54848485
+        ],
+        [
+          0.39896373,
+          0.54848485
+        ],
+        [
+          0.39896373,
+          0.56666667
+        ],
+        [
+          0.03108808,
+          0.56666667
+        ]
+      ]
+    },
+    {
+      "id": "pillar-1095-577",
+      "type": "pillar",
+      "polygon": [
+        [
+          0.56217617,
+          0.42954545
+        ],
+        [
+          0.57253886,
+          0.42954545
+        ],
+        [
+          0.57253886,
+          0.44469697
+        ],
+        [
+          0.56217617,
+          0.44469697
+        ]
+      ]
+    },
+    {
+      "id": "pillar-1439-577",
+      "type": "pillar",
+      "polygon": [
+        [
+          0.74041451,
+          0.42954545
+        ],
+        [
+          0.7507772,
+          0.42954545
+        ],
+        [
+          0.7507772,
+          0.44469697
+        ],
+        [
+          0.74041451,
+          0.44469697
+        ]
+      ]
+    },
+    {
+      "id": "pillar-1095-742",
+      "type": "pillar",
+      "polygon": [
+        [
+          0.56217617,
+          0.55454545
+        ],
+        [
+          0.57253886,
+          0.55454545
+        ],
+        [
+          0.57253886,
+          0.56969697
+        ],
+        [
+          0.56217617,
+          0.56969697
+        ]
+      ]
+    },
+    {
+      "id": "pillar-1439-745",
+      "type": "pillar",
+      "polygon": [
+        [
+          0.74041451,
+          0.55681818
+        ],
+        [
+          0.7507772,
+          0.55681818
+        ],
+        [
+          0.7507772,
+          0.5719697
+        ],
+        [
+          0.74041451,
+          0.5719697
+        ]
+      ]
+    },
+    {
+      "id": "pillar-1439-1013",
+      "type": "pillar",
+      "polygon": [
+        [
+          0.74041451,
+          0.75984848
+        ],
+        [
+          0.7507772,
+          0.75984848
+        ],
+        [
+          0.7507772,
+          0.775
+        ],
+        [
+          0.74041451,
+          0.775
+        ]
+      ]
+    },
+    {
+      "id": "pillar-1095-1004",
+      "type": "pillar",
+      "polygon": [
+        [
+          0.56217617,
+          0.7530303
+        ],
+        [
+          0.57253886,
+          0.7530303
+        ],
+        [
+          0.57253886,
+          0.76818182
+        ],
+        [
+          0.56217617,
+          0.76818182
+        ]
+      ]
+    },
+    {
+      "id": "pillar-1444-1237",
+      "type": "pillar",
+      "polygon": [
+        [
+          0.74300518,
+          0.92954545
+        ],
+        [
+          0.75336788,
+          0.92954545
+        ],
+        [
+          0.75336788,
+          0.94469697
+        ],
+        [
+          0.74300518,
+          0.94469697
+        ]
+      ]
+    },
+    {
+      "id": "rack6",
+      "type": "rack",
+      "polygon": [
+        [
+          0.60932642,
+          0.57424242
+        ],
+        [
+          0.72901554,
+          0.57424242
+        ],
+        [
+          0.72901554,
+          0.59848485
+        ],
+        [
+          0.60932642,
+          0.59848485
+        ]
+      ]
+    },
+    {
+      "id": "rack7",
+      "type": "rack",
+      "polygon": [
+        [
+          0.60932642,
+          0.60151515
+        ],
+        [
+          0.72901554,
+          0.60151515
+        ],
+        [
+          0.72901554,
+          0.6469697
+        ],
+        [
+          0.60932642,
+          0.6469697
+        ]
+      ]
+    },
+    {
+      "id": "rack8",
+      "type": "rack",
+      "polygon": [
+        [
+          0.60932642,
+          0.65606061
+        ],
+        [
+          0.72901554,
+          0.65606061
+        ],
+        [
+          0.72901554,
+          0.70151515
+        ],
+        [
+          0.60932642,
+          0.70151515
+        ]
+      ]
+    },
+    {
+      "id": "rack9",
+      "type": "rack",
+      "polygon": [
+        [
+          0.60932642,
+          0.70909091
+        ],
+        [
+          0.72901554,
+          0.70909091
+        ],
+        [
+          0.72901554,
+          0.75454545
+        ],
+        [
+          0.60932642,
+          0.75454545
+        ]
+      ]
+    },
+    {
+      "id": "rack10",
+      "type": "rack",
+      "polygon": [
+        [
+          0.60932642,
+          0.76136364
+        ],
+        [
+          0.72901554,
+          0.76136364
+        ],
+        [
+          0.72901554,
+          0.80606061
+        ],
+        [
+          0.60932642,
+          0.80606061
+        ]
+      ]
+    },
+    {
+      "id": "rack11",
+      "type": "rack",
+      "polygon": [
+        [
+          0.60932642,
+          0.81515152
+        ],
+        [
+          0.72901554,
+          0.81515152
+        ],
+        [
+          0.72901554,
+          0.86060606
+        ],
+        [
+          0.60932642,
+          0.86060606
+        ]
+      ]
+    },
+    {
+      "id": "rack12",
+      "type": "rack",
+      "polygon": [
+        [
+          0.60932642,
+          0.86969697
+        ],
+        [
+          0.72901554,
+          0.86969697
+        ],
+        [
+          0.72901554,
+          0.89015152
+        ],
+        [
+          0.60932642,
+          0.89015152
+        ]
+      ]
+    },
+    {
+      "id": "rack13",
+      "type": "rack",
+      "polygon": [
+        [
+          0.60932642,
+          0.89469697
+        ],
+        [
+          0.72901554,
+          0.89469697
+        ],
+        [
+          0.72901554,
+          0.91515152
+        ],
+        [
+          0.60932642,
+          0.91515152
+        ]
+      ]
+    },
+    {
+      "id": "rack1",
+      "type": "rack",
+      "polygon": [
+        [
+          0.76943005,
+          0.64545455
+        ],
+        [
+          0.85803109,
+          0.64545455
+        ],
+        [
+          0.85803109,
+          0.69090909
+        ],
+        [
+          0.76943005,
+          0.69090909
+        ]
+      ]
+    },
+    {
+      "id": "rack2",
+      "type": "rack",
+      "polygon": [
+        [
+          0.76943005,
+          0.69772727
+        ],
+        [
+          0.85803109,
+          0.69772727
+        ],
+        [
+          0.85803109,
+          0.74318182
+        ],
+        [
+          0.76943005,
+          0.74318182
+        ]
+      ]
+    },
+    {
+      "id": "rack3",
+      "type": "rack",
+      "polygon": [
+        [
+          0.76943005,
+          0.75227273
+        ],
+        [
+          0.85803109,
+          0.75227273
+        ],
+        [
+          0.85803109,
+          0.79772727
+        ],
+        [
+          0.76943005,
+          0.79772727
+        ]
+      ]
+    },
+    {
+      "id": "rack4",
+      "type": "rack",
+      "polygon": [
+        [
+          0.76943005,
+          0.80681818
+        ],
+        [
+          0.85803109,
+          0.80681818
+        ],
+        [
+          0.85803109,
+          0.85227273
+        ],
+        [
+          0.76943005,
+          0.85227273
+        ]
+      ]
+    },
+    {
+      "id": "rack5",
+      "type": "rack",
+      "polygon": [
+        [
+          0.76943005,
+          0.85909091
+        ],
+        [
+          0.85803109,
+          0.85909091
+        ],
+        [
+          0.85803109,
+          0.90454545
+        ],
+        [
+          0.76943005,
+          0.90454545
+        ]
+      ]
+    },
+    {
+      "id": "14",
+      "type": "rack",
+      "polygon": [
+        [
+          0.65025907,
+          0.92424242
+        ],
+        [
+          0.72901554,
+          0.92424242
+        ],
+        [
+          0.72901554,
+          0.95
+        ],
+        [
+          0.65025907,
+          0.95
+        ]
+      ]
+    },
+    {
+      "id": "15",
+      "type": "rack",
+      "polygon": [
+        [
+          0.56528497,
+          0.92424242
+        ],
+        [
+          0.64404145,
+          0.92424242
+        ],
+        [
+          0.64404145,
+          0.95
+        ],
+        [
+          0.56528497,
+          0.95
+        ]
+      ]
+    },
+    {
+      "id": "wall-rack-882",
+      "type": "rack",
+      "polygon": [
+        [
+          0.8984456,
+          0.66818182
+        ],
+        [
+          0.91450777,
+          0.66818182
+        ],
+        [
+          0.91450777,
+          0.71515152
+        ],
+        [
+          0.8984456,
+          0.71515152
+        ]
+      ]
+    },
+    {
+      "id": "wall-rack-998",
+      "type": "rack",
+      "polygon": [
+        [
+          0.8984456,
+          0.75606061
+        ],
+        [
+          0.91450777,
+          0.75606061
+        ],
+        [
+          0.91450777,
+          0.8030303
+        ],
+        [
+          0.8984456,
+          0.8030303
+        ]
+      ]
+    },
+    {
+      "id": "wall-rack-1103",
+      "type": "rack",
+      "polygon": [
+        [
+          0.8984456,
+          0.83560606
+        ],
+        [
+          0.91450777,
+          0.83560606
+        ],
+        [
+          0.91450777,
+          0.88257576
+        ],
+        [
+          0.8984456,
+          0.88257576
+        ]
+      ]
+    },
+    {
+      "id": "wall-rack-1226",
+      "type": "rack",
+      "polygon": [
+        [
+          0.86683938,
+          0.92878788
+        ],
+        [
+          0.91450777,
+          0.92878788
+        ],
+        [
+          0.91450777,
+          0.97575758
+        ],
+        [
+          0.86683938,
+          0.97575758
+        ]
+      ]
+    }
+  ],
+  "aisles": [
+    {
+      "id": "M6",
+      "type": "mobile_aisle",
+      "groupId": "06-12",
+      "entryNodeId": "c2-792",
+      "accessibleRackSides": [
+        "06",
+        "07А"
+      ],
+      "requiresOpening": true,
+      "available": true
+    },
+    {
+      "id": "M7",
+      "type": "mobile_aisle",
+      "groupId": "06-12",
+      "entryNodeId": "c2-860",
+      "accessibleRackSides": [
+        "07Б",
+        "08А"
+      ],
+      "requiresOpening": true,
+      "available": true
+    },
+    {
+      "id": "M8",
+      "type": "mobile_aisle",
+      "groupId": "06-12",
+      "entryNodeId": "c2-931",
+      "accessibleRackSides": [
+        "08Б",
+        "09А"
+      ],
+      "requiresOpening": true,
+      "available": true
+    },
+    {
+      "id": "M9",
+      "type": "mobile_aisle",
+      "groupId": "06-12",
+      "entryNodeId": "c2-1000.5",
+      "accessibleRackSides": [
+        "09Б",
+        "10А"
+      ],
+      "requiresOpening": true,
+      "available": true
+    },
+    {
+      "id": "M10",
+      "type": "mobile_aisle",
+      "groupId": "06-12",
+      "entryNodeId": "c2-1070",
+      "accessibleRackSides": [
+        "10Б",
+        "11А"
+      ],
+      "requiresOpening": true,
+      "available": true
+    },
+    {
+      "id": "M11",
+      "type": "mobile_aisle",
+      "groupId": "06-12",
+      "entryNodeId": "c2-1142",
+      "accessibleRackSides": [
+        "11Б",
+        "12"
+      ],
+      "requiresOpening": true,
+      "available": true
+    },
+    {
+      "id": "W1",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c2-825",
+      "accessibleRackSides": [
+        "01А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    },
+    {
+      "id": "E1",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c3-825",
+      "accessibleRackSides": [
+        "01А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    },
+    {
+      "id": "W2",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c2-916.5",
+      "accessibleRackSides": [
+        "01Б",
+        "02А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    },
+    {
+      "id": "E2",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c3-916.5",
+      "accessibleRackSides": [
+        "01Б",
+        "02А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    },
+    {
+      "id": "W3",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c2-987",
+      "accessibleRackSides": [
+        "02Б",
+        "03А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    },
+    {
+      "id": "E3",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c3-987",
+      "accessibleRackSides": [
+        "02Б",
+        "03А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    },
+    {
+      "id": "W4",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c2-1059",
+      "accessibleRackSides": [
+        "03Б",
+        "04А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    },
+    {
+      "id": "E4",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c3-1059",
+      "accessibleRackSides": [
+        "03Б",
+        "04А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    },
+    {
+      "id": "W5",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c2-1129.5",
+      "accessibleRackSides": [
+        "04Б",
+        "05А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    },
+    {
+      "id": "E5",
+      "type": "service_access",
+      "groupId": "01-05",
+      "entryNodeId": "c3-1129.5",
+      "accessibleRackSides": [
+        "04Б",
+        "05А"
+      ],
+      "requiresOpening": false,
+      "available": true
+    }
+  ],
+  "bindings": {
+    "06:4": "M6-1376",
+    "07А:1": "M6-1376",
+    "06:3": "M6-1320",
+    "07А:2": "M6-1320",
+    "06:2": "M6-1264",
+    "07А:3": "M6-1264",
+    "06:1": "M6-1206",
+    "07А:4": "M6-1206",
+    "07Б:4": "M7-1376",
+    "08А:1": "M7-1376",
+    "07Б:3": "M7-1320",
+    "08А:2": "M7-1320",
+    "07Б:2": "M7-1264",
+    "08А:3": "M7-1264",
+    "07Б:1": "M7-1206",
+    "08А:4": "M7-1206",
+    "08Б:4": "M8-1376",
+    "09А:1": "M8-1376",
+    "08Б:3": "M8-1320",
+    "09А:2": "M8-1320",
+    "08Б:2": "M8-1264",
+    "09А:3": "M8-1264",
+    "08Б:1": "M8-1206",
+    "09А:4": "M8-1206",
+    "09Б:4": "M9-1376",
+    "10А:1": "M9-1376",
+    "09Б:3": "M9-1320",
+    "10А:2": "M9-1320",
+    "09Б:2": "M9-1264",
+    "10А:3": "M9-1264",
+    "09Б:1": "M9-1206",
+    "10А:4": "M9-1206",
+    "10Б:4": "M10-1376",
+    "11А:1": "M10-1376",
+    "10Б:3": "M10-1320",
+    "11А:2": "M10-1320",
+    "10Б:2": "M10-1264",
+    "11А:3": "M10-1264",
+    "10Б:1": "M10-1206",
+    "11А:4": "M10-1206",
+    "11Б:4": "M11-1376",
+    "12:1": "M11-1376",
+    "11Б:3": "M11-1320",
+    "12:2": "M11-1320",
+    "11Б:2": "M11-1264",
+    "12:3": "M11-1264",
+    "11Б:1": "M11-1206",
+    "12:4": "M11-1206",
+    "01А:3": "W1-1515",
+    "01А:2": "W1-1571",
+    "01А:1": "E1-1627",
+    "01Б:1": "W2-1515",
+    "02А:3": "W2-1515",
+    "01Б:2": "W2-1571",
+    "02А:2": "W2-1571",
+    "01Б:3": "E2-1627",
+    "02А:1": "E2-1627",
+    "02Б:1": "W3-1515",
+    "03А:3": "W3-1515",
+    "02Б:2": "W3-1571",
+    "03А:2": "W3-1571",
+    "02Б:3": "E3-1627",
+    "03А:1": "E3-1627",
+    "03Б:1": "W4-1515",
+    "04А:3": "W4-1515",
+    "03Б:2": "W4-1571",
+    "04А:2": "W4-1571",
+    "03Б:3": "E4-1627",
+    "04А:1": "E4-1627",
+    "04Б:1": "W5-1515",
+    "05А:3": "W5-1515",
+    "04Б:2": "W5-1571",
+    "05А:2": "W5-1571",
+    "04Б:3": "E5-1627",
+    "05А:1": "E5-1627",
+    "14:1": "south-1380",
+    "13:4": "south-1376",
+    "14:2": "south-1330",
+    "13:3": "south-1320",
+    "14:3": "south-1280",
+    "13:2": "south-1264",
+    "15:1": "south-1217",
+    "13:1": "south-1206",
+    "15:2": "south-1167",
+    "15:3": "south-1117",
+    "05Б:1": "south-1515",
+    "05Б:2": "south-1571",
+    "05Б:3": "south-1627"
+  },
+  "unconfirmed": [],
+  "sources": {
+    "startAndZones": "warehouse-picking-aisles.png; graphic registration against plan.jpg",
+    "corridors": "Technical brief 4.3: corridors 1, 2 and 3 confirmed",
+    "orientation": "public/app.js mapPoint; face keys in catalog notation",
+    "mobile": "schematic rail gaps, same entry and exit, only one aisle used at a time",
+    "south": "Confirmed access from corridor 2 to 13–15 and both ends of 05Б. East exit weighted x3."
+  }
+}

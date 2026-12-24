@@ -7,12 +7,16 @@ const singleCaseIcons = {
   'circle-check':'<circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/>',
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6.5V12l4 2.5"/>',
   reply:'<path d="m8 3-5 5 5 5M3 8h12a6 6 0 0 1 0 12h-3"/>',
+  retry:'<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/>',
+  pencil:'<path d="M4 16 16.5 3.5a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10h.01"/>',
   more:'<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.5"/>',
   cross:'<path d="m6 6 12 12M18 6 6 18"/>',
   'circle-cross':'<circle cx="12" cy="12" r="10"/><path d="m9 9 6 6m0-6-6 6"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/>',
   keyboard:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 13h1m3 0h1m3 0h1m3 0h1M8 16h8"/>',
-  camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3"/>',
+  camera:'<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3"/>',
+  chevron:'<path d="m9 5 7 7-7 7"/>',
   document:'<path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7M9 17h7"/>',
   folder:'<path d="M3 8V5h7l2 2h9v2M3 9h19l-2 11H3z"/>',
   rack:'<path d="M3 3v18m18-18v18M3 12h18M3 19h18M7 5h3v4H7zm7 0h3v4h-3zM7 15h3m4 0h3"/>',
@@ -101,10 +105,10 @@ function singleCard(item, kind) {
 function singleResult(item) {
   return `<section class="single-result">${singleCard(item,'result')}</section>`;
 }
-function singleLocation(item, {extra = '', action = bottomAction('Забрать дело','single-return','exit')} = {}) {
+function singleLocation(item, {header, extra = '', action = bottomAction('Забрать дело','single-return','exit')} = {}) {
   return `<section class="single-screen single-location has-bottom-action">
-    <h1 class="visually-hidden" data-screen-heading tabindex="-1">Расположение дела</h1>
-    ${warehouseMap(item)}
+    ${header ?? `<h1 class="visually-hidden" data-screen-heading tabindex="-1">Расположение дела</h1>
+    ${warehouseMap(item)}`}
     ${singleCard(item,'location')}
     ${extra}${action}
   </section>`;
@@ -125,7 +129,7 @@ function shelfPreview(item) {
     </li>`;
   }).join('')}</ul></figure>`;
 }
-function singleReturn(item, {extra = '', confirmAction = 'single-done'} = {}) {
+function singleReturn(item, {confirmAction = 'single-done'} = {}) {
   return `<section class="single-screen single-return has-bottom-action">
     <div class="single-return-hint">${singleIcon('return')}<h1 data-screen-heading tabindex="-1">Верните папку на место:</h1></div>
     <section class="return-address" aria-label="Адрес папки">${locationRows([
@@ -134,7 +138,7 @@ function singleReturn(item, {extra = '', confirmAction = 'single-done'} = {}) {
       ['place','Место',placeValue(item)]
     ])}</section>
     ${shelfPreview(item)}
-    ${extra}${bottomAction('Подтвердить возврат',confirmAction,'check')}
+    ${bottomAction('Подтвердить возврат',confirmAction,'check')}
   </section>`;
 }
 function singleDone(item) {
