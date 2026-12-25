@@ -421,9 +421,7 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--blue); outlin
 .manual-options label { min-height:40px; display:flex; gap:8px; align-items:center; }
 
 .walk-line { position:absolute; inset:0; width:100%; height:100%; fill:none; pointer-events:none; }
-.walk-settings { margin:12px 0; background:white; border-radius:14px; padding:12px; }
-.walk-settings summary { color:#0054b5; font-weight:700; cursor:pointer; }
-.walk-settings label { display:block; padding:9px 0; }
-.walk-settings select { display:block; width:100%; font-size:16px; padding:8px; }
-.walk-settings fieldset { border:0; margin:0; padding:8px 0; }
-.walk-note:empty { display:none; }
+.single-screen:has(.walk-line) { gap:10px; }
+.single-screen:has(.walk-line) h1 { margin:0; font-size:clamp(21px,5.8vw,26px); }
+.single-screen:has(.walk-line) .single-card { margin:0; }
+.walk-note { margin:0; overflow-wrap:anywhere; }

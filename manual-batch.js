@@ -358,7 +358,7 @@ function manualList() {
     <ol class="photo-list">${manualItems(session).map(item => manualItemCard(item,session)).join('')}</ol>
     <div class="bottom-action"><div class="bottom-action-inner manual-dock">
       <button class="primary single-action" type="button" data-action="manual-finish" ${manualCanFinish(session) ? '' : 'disabled'}>${singleIcon('circle-check')}Завершить сессию</button>
-      <button class="primary single-action" type="button" data-action="manual-navigation" ${session.navigation?.stage==="calculating" ? "disabled" : ""}>${singleIcon('layers')}Пошаговая навигация</button>
+      <button class="primary single-action" type="button" data-action="manual-navigation" ${session.navigation?.stage==="calculating" || manualCanFinish(session) ? "disabled" : ""}>${singleIcon('layers')}Пошаговая навигация</button>
     </div></div></section>`;
 }
 
@@ -550,17 +550,6 @@ function handleManualAction(button) {
   const number = Number(button.dataset.number);
   switch (action) {
     case 'manual-navigation': return openGuidance();
-    case 'manual-route-settings': {
-      const startNodeId=app.querySelector('#route-position').value;
-      const blockedIds=[...app.querySelectorAll('[name=closure]:checked')].map(box=>box.value);
-      return void saveManual(state=>{
-        updateSessionRoute(state,{startNodeId,blockedIds,skippedFolderIds:[]});
-      },openGuidance);
-    }
-    case 'manual-arrived':
-      return void saveManual(state=>{
-        updateSessionRoute(state,{startNodeId:routeLayer.startNodeId});
-      },showManualList);
     case 'manual-choice': return render('manual-choice');
     case 'manual-search':
       manualResult = null;
@@ -723,37 +712,22 @@ function openGuidance() {
     record=pending.match;
     return render('manual-return');
   }
+  const nav=manualState.active.navigation;
+  if (nav && !nav.error && nav.stage!=='calculating' && !nav.stops.length &&
+      !nav.unroutableCases?.length && !nav.skippedCases?.length) return;
   render('manual-route');
 }
 
-function routeControls(nav) {
-  const positions=new Map([[routeLayer.startNodeId,'Старт'],['west','Начало прохода 2'],['east','Начало прохода 3'],
-    ['c2-1180','Конец прохода 2'],['c3-1180','Конец прохода 3']]);
-  for (const [key,id] of Object.entries(routeLayer.bindings)) {
-    const label=key.replace(':',' · ряд ');
-    positions.set(id,positions.has(id)?positions.get(id)+' / '+label:label);
-  }
-  const closures=new Map([['west-c2-792','Вход в проход 2'],['east-c3-825','Вход в проход 3'],
-    ['east-exit','Вход к 05Б справа'],['south-1460-south-1380','К стеллажам 13–15'],
-    ...routeLayer.aisles.map(a=>[a.id,a.accessibleRackSides.join(' / ')+' ('+a.id+')'])]);
-  return `<details class="walk-settings"><summary>Я в другом месте или проход закрыт</summary>
-    <label>Откуда продолжить<select id="route-position">${[...positions].map(([id,label])=>
-      `<option value="${id}" ${id===nav.startNodeId?'selected':''}>${label}</option>`).join('')}</select></label>
-    <fieldset><legend>Закрытые проходы</legend>${[...closures].map(([id,label])=>
-      `<label><input type="checkbox" name="closure" value="${id}" ${nav.blockedIds?.includes(id)?'checked':''}> ${label}</label>`).join('')}</fieldset>
-    ${manualButton('Пересчитать маршрут','manual-route-settings')}</details>`;
-}
-
 function walkMap(nav,stop) {
-  const points=nav.segments.slice(0,stop?.segmentEnd ?? nav.segments.length).flatMap(s=>s.geometry);
-  const target=routeLayer.nodes.find(n=>n.id===(stop?.accessNodeId ?? nav.finishNodeId));
+  const points=nav.segments.slice(0,stop.segmentEnd).flatMap(s=>s.geometry);
+  const target=routeLayer.nodes.find(n=>n.id===stop.accessNodeId);
   const coords=points.map(([x,y])=>[x*1930,y*1320].join(',')).join(' ');
   const path=`<svg class="walk-line" viewBox="0 0 1930 1320" aria-label="Путь к цели">
     <polyline points="${coords}" stroke="white" stroke-width="16"/>
     <polyline points="${coords}" stroke="#005bcc" stroke-width="9"/>
     <circle cx="${target.x*1930}" cy="${target.y*1320}" r="12" fill="#005bcc" stroke="white" stroke-width="4"/></svg>`;
-  if (stop) return warehouseMap(record).replace('<span class="pin"',path+'<span class="pin"');
-  return `<section class="warehouse-map"><div class="map"><div class="map-layer"><img src="plan.jpg" alt="Возврат к старту">${path}</div></div></section>`;
+  return warehouseMap(record).replace('<span class="pin"',path+'<span class="pin"');
+
 }
 
 function routeScreen() {
@@ -763,21 +737,21 @@ function routeScreen() {
   const panel=body=>`<section class="photo-screen">${body}</section>`;
   if (!routeLayer || !nav) return panel(title('Схема недоступна')+'Повторите подготовку устройства.'+manualButton('В подборку','manual-list'));
   if (nav.stage==='calculating') return panel(title('Рассчитываем маршрут…'));
-  const controls=routeControls(nav);
+
   if (!warehouseRouting.validateRoute({route:nav,navigationModel:routeLayer,selection:session,catalog}).valid)
-    return panel(title('Нужно пересчитать маршрут')+controls+manualButton('В подборку','manual-list'));
+    return panel(title('Нужно пересчитать маршрут')+manualButton('В подборку','manual-list'));
   const stop=nav.stops[0];
   const exceptions=[...nav.unroutableCases,...nav.skippedCases];
   const note=exceptions.length?'Требуют проверки: '+exceptions.map(e=>'№ '+singleText(e.number)).join(', '):'';
-  if (!stop && nav.startNodeId===nav.finishNodeId)
-    return panel(title(note?'Нет доступных остановок':'Вы на старте')+note+controls+manualButton('В подборку','manual-list'));
-  const folder=stop?.folders[0];
-  if (folder) record=manualItem(folder.cases[0]).match;
+  if (!stop)
+    return panel(title(note?'Нет доступных остановок':'Все остановки пройдены')+note+manualButton('В подборку','manual-list'));
+  const folder=stop.folders[0];
+  record=manualItem(folder.cases[0]).match;
   const done=new Set(session.operations.filter(o=>o.status==='returned').map(o=>routeLayer.bindings[o.match.rack.slice(2)+(o.match.side??'')+':'+o.match.row]));
   done.delete(undefined);
   for(const s of nav.stops) done.delete(s.accessNodeId);
-  const heading=stop?'Остановка '+(done.size+1)+' из '+(done.size+nav.stops.length):'Возвращение на старт';
-  const info=title(heading)+walkMap(nav,stop)+'<p class="walk-note">'+note+'</p>'+controls;
-  if (!stop) return panel(info+bottomAction('Я на старте','manual-arrived','home'));
+  const heading='Остановка '+(done.size+1)+' из '+(done.size+nav.stops.length);
+  const info=title(heading)+walkMap(nav,stop)+(note?'<p class="walk-note">'+note+'</p>':'');
+
   return manualLocation(info);
 }
