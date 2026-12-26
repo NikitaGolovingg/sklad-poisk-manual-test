@@ -55,9 +55,9 @@ async function manualTransaction(change) {
     let failure;
     request.onsuccess = () => {
       try {
-        next = request.result ?? manualState ?? initialManualState();
+        next = request.result ?? initialManualState();
         const sequence = next.sequence;
-        result = change(next);
+        result = change(next,store);
         if (next.active && sequence !== next.sequence) {
           // A navigation fault must never roll back a real folder return.
           try { updateSessionRoute(next); }
@@ -68,6 +68,9 @@ async function manualTransaction(change) {
               stage:'error',needsRecalculation:true,error:'ROUTE_UPDATE_FAILED',stops:[],segments:[]};
           }
         }
+        if (scanDraft && next.active && !scanDraft.session && !scanSaving) {
+          store.put({...scanDraft,session:next.active.id},scanKey);
+        }
         store.put(next,manualKey);
       } catch (error) {
         failure = error;
@@ -76,6 +79,7 @@ async function manualTransaction(change) {
     };
     transaction.oncomplete = () => {
       manualState = next;
+      if (scanDraft && next.active && !scanDraft.session) scanDraft.session=next.active.id;
       resolve(result);
       scheduleWarehouseRoute(next.active);
     };
@@ -181,12 +185,13 @@ function manualChoice() {
         <span class="manual-choice-copy"><strong>Ввести вручную</strong><small>Поиск и добавление дел <span>по номеру</span></small></span>
         ${singleIcon('chevron')}
       </button>
-      <button class="manual-choice" type="button" disabled>
+      <button class="manual-choice" type="button" data-action="scan-source">
         <span class="manual-choice-icon">${singleIcon('camera')}</span>
-        <span class="manual-choice-copy"><strong>По фото или файлу</strong><small>Распознавание номеров дел</small></span>
+        <span class="manual-choice-copy"><strong>${scanDraft?'Продолжить распознавание':'По фото или тексту'}</strong><small>Распознавание номеров дел</small></span>
         ${singleIcon('chevron')}
       </button>
     </div>`}
+    ${session ? scanEntry() : ''}
     <p data-manual-status role="status">${manualStorageError ? 'Локальное хранилище недоступно.' : ''}</p>
   </section>`;
 }
@@ -355,6 +360,7 @@ function manualList() {
       <span><span>К обработке: <strong>${manualRemaining(session)}</strong></span></span></div>
     <p data-manual-status role="status"></p>
     <button class="single-action manual-outline" type="button" data-action="manual-search">${singleIcon('add')}Добавить дело</button>
+    ${scanEntry()}
     <ol class="photo-list">${manualItems(session).map(item => manualItemCard(item,session)).join('')}</ol>
     <div class="bottom-action"><div class="bottom-action-inner manual-dock">
       <button class="primary single-action" type="button" data-action="manual-finish" ${manualCanFinish(session) ? '' : 'disabled'}>${singleIcon('circle-check')}Завершить сессию</button>
@@ -645,7 +651,9 @@ function handleManualAction(button) {
       });
     }
     case 'manual-finish':
-      return void saveManual(state => {
+      if (scanDraft && !confirm('При завершении сессии будет удалён черновик распознавания. Продолжить?')) return;
+      return void saveManual((state,store) => {
+        store.delete(scanKey);
         if (!manualCanFinish(state.active)) throw Error('Обработайте оставшиеся дела и верните папки.');
         const session = state.active;
         session.completedAt = new Date().toISOString();
@@ -654,7 +662,7 @@ function handleManualAction(button) {
         state.completed.push(session);
         state.active = null;
         return session;
-      },session => { manualSummary = session; render('home',{focus:false}); render('manual-done'); });
+      },session => { clearScanMemory(); manualSummary = session; render('home',{focus:false}); render('manual-done'); });
   }
 }
 

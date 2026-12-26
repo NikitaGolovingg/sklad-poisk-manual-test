@@ -58,7 +58,7 @@ function syncHeader() {
   backButton.hidden = currentScreen === 'preparation'
     || currentScreen === 'home';
   const badge = document.querySelector('.header-batch');
-  badge.hidden = !['manual-search','manual-list','manual-location','manual-return'].includes(currentScreen);
+  badge.hidden = currentScreen !== 'recognition' && !['manual-search','manual-list','manual-location','manual-return'].includes(currentScreen);
   badge.disabled = !manualItems(manualState?.active).length;
   const remaining = manualRemaining(manualState?.active);
   badge.querySelector('span').textContent = remaining;
@@ -66,6 +66,7 @@ function syncHeader() {
 }
 
 function goBack() {
+  if (currentScreen==='recognition' && recognitionBack()) return;
   if (!catalog) return;
   closeCaseContextMenu();
   const previous = trail.pop();
@@ -75,7 +76,7 @@ function goBack() {
     return;
   }
   currentScreen = previous.screen;
-  if (currentScreen === 'manual-route' || currentScreen === 'manual-list' || currentScreen === 'manual-choice') app.innerHTML = views[currentScreen]();
+  if (currentScreen === 'recognition' || currentScreen === 'manual-route' || currentScreen === 'manual-list' || currentScreen === 'manual-choice') app.innerHTML = views[currentScreen]();
   else app.replaceChildren(previous.content);
   syncHeader();
   window.scrollTo(0,previous.scrollY);
@@ -184,6 +185,7 @@ function enableMapGestures(view) {
   view.addEventListener('touchcancel', finish, {passive:false});
 }
 const views = {
+  recognition:recognitionView,
   home:homeScreen,
   search: searchScreen,
   'manual-choice':manualChoice,
@@ -206,10 +208,11 @@ function render(screen, {focus = true, from} = {}) {
   } else {
     const map = app.querySelector('.map');
     trail.push({
-      screen:currentScreen, content:app.firstElementChild, scrollY:window.scrollY,
+      screen:currentScreen, content:currentScreen==='recognition' ? null : app.firstElementChild, scrollY:window.scrollY,
       mapScroll:map && {x:map.scrollLeft,y:map.scrollTop}, focusSelector:from
     });
   }
+  if (currentScreen==='recognition') releaseRecognitionView();
   currentScreen = screen;
   app.innerHTML = views[screen]();
   syncHeader();
@@ -316,6 +319,7 @@ app.addEventListener('click', event => {
   }
   const actionButton = event.target.closest('[data-action]');
   const action = actionButton?.dataset.action;
+  if (action?.startsWith('scan-')) return handleScan(actionButton);
   if (action?.startsWith('manual-')) return handleManualAction(actionButton);
   if (action === 'prepare' && currentScreen === 'preparation') prepare();
   else if (action === 'import-catalog') app.querySelector('#catalog-file').click();
@@ -353,9 +357,11 @@ app.addEventListener('change', async event => {
     await retainManualCatalog(imported).catch(() => { manualStorageError = true; });
     await loadManualState();
     await initializeWarehouseRoute();
+  await restoreRecognition();
     try { localStorage.setItem(importRequiredKey, 'yes'); } catch { /* Optional pilot guard. */ }
     document.querySelector('#app-status').textContent = 'Готово к работе без интернета';
     render('home',{focus:false});
+    void prepareRecognitionPack();
     app.querySelector('.catalog-import-button').focus({preventScroll:true});
   } catch (error) {
     status.textContent = error.message + (catalog ? ' Текущий каталог сохранён.' : '');
@@ -434,7 +440,9 @@ async function startRelease(active) {
   await retainManualCatalog(catalog).catch(() => { manualStorageError = true; });
   await loadManualState();
   await initializeWarehouseRoute();
+  await restoreRecognition();
   render('home',{focus:false});
+  void prepareRecognitionPack();
   void syncManualEvents();
 }
 

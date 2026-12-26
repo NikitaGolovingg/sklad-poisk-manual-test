@@ -1,4 +1,4 @@
-const release = {"version":"0.3.0-route.3","files":{"index.html":"37109c9d36165e4d526a24e582314f861e9e9f1c4ae30e7891357c2abd3a4303","style.css":"d5780fa3fee4a304e40a77ceb1b8f7a9cc94db8316055f14822d39ba0026e808","package-config.js":"5f219c185df99796ea9b70e86f64440282fc38771a94ddb8c7977247a362de28","single-case.js":"ca2fe4e4a2ea68ca368b3777d19cf622a9019dbbfa2a77ac3e1d5853d25502a5","app.js":"69514c2a0c45cdb9311f022052fffcafcf9e4b85be1e834f0287fd0d73988780","manual-batch.js":"6600af02c1265875f803af1d104191041745d609babe598898f5e329fc7693ff","warehouse-route.js":"e8865cbae145aa00e778a609bc287163ee9cceaf7cf016545811a56a6d74dabe","warehouse-navigation.json":"82090a17cf44dbdc504716e53d0f4a1f4d854c58ee5e1440ccaffb27c4a33422","route-session.js":"ea735399fa8f755177535cf7e8e0e6751656062de8b0ea816b05b20c9a1c0175","navigation.html":"34d0a680de9242462903f773181b1142c2dfa0334156e3b7a4e1a8b567adca14","navigation-lab.js":"196eab18df31c04be99fa0448788324774f8be189fbce1cfb4e4955ce386b852","plan.jpg":"208ceddc2641a947950cb0a1acd8b710371e60b4695b735c4b21954051dece09","nopriz.png":"b928873419a25e892ee2d72e693c152053e9b92b705e82d311a8d0cabfbcfc30","demo-shelf.jpg":"a88daa528ad10e6c6ded33bcb9057f92dcbd693ddc6035e7c0d2c858467ac3ef"},"privateCatalog":false,"workingOnly":true,"workerHash":"9358a9a5ed9142ba62cf8e836a9723820d3a84dc6e2f17582586277de9385c71","id":"e60962e1e57d4a88198e6f3ebe41268ba6f95b062e8f8b7aa1e0fd865753fc38"};
+const release = {"version":"0.3.0-ocr.1","files":{"index.html":"150d0510c560cef583a77b27e96c2bc8262974f6452ecca3f81864c0a1b6077b","style.css":"95712318227b9bab13db83a8ffe5840030f8cfb8815be96b57cf9743f7bad8ee","package-config.js":"054efde535b9458b4d898d3b479a55addea6d003a4495c05246050ca630568e7","single-case.js":"ca2fe4e4a2ea68ca368b3777d19cf622a9019dbbfa2a77ac3e1d5853d25502a5","app.js":"2b60581f41b3c5c2c1a7c31149e7ac293c14ee498cb5142ef303518be013e08c","manual-batch.js":"2a11fead5cd3eb2c266629e264229f0b6c9e319d23b38d1ff6eeccb74a4e5e43","recognition.js":"5a6c465d1ad882ce021e07230105348f4eb4d0063b3876ea34ac22ca82ffbe32","warehouse-route.js":"e8865cbae145aa00e778a609bc287163ee9cceaf7cf016545811a56a6d74dabe","warehouse-navigation.json":"82090a17cf44dbdc504716e53d0f4a1f4d854c58ee5e1440ccaffb27c4a33422","route-session.js":"ea735399fa8f755177535cf7e8e0e6751656062de8b0ea816b05b20c9a1c0175","navigation.html":"34d0a680de9242462903f773181b1142c2dfa0334156e3b7a4e1a8b567adca14","navigation-lab.js":"196eab18df31c04be99fa0448788324774f8be189fbce1cfb4e4955ce386b852","plan.jpg":"208ceddc2641a947950cb0a1acd8b710371e60b4695b735c4b21954051dece09","nopriz.png":"b928873419a25e892ee2d72e693c152053e9b92b705e82d311a8d0cabfbcfc30","demo-shelf.jpg":"a88daa528ad10e6c6ded33bcb9057f92dcbd693ddc6035e7c0d2c858467ac3ef"},"ocr":{"ocr.js":"10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b","ocr-worker.js":"38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842","ocr-core.wasm.js":"775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687","eng.traineddata.gz":"45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"},"privateCatalog":false,"workingOnly":true,"workerHash":"86435fff602502ef1744c10bfbbdf085a9bac7a225f559f9f1256bdae6617e7a","id":"bbc8da7415a2013c7bccc67b9a00cb75ef718943daa17ea4dcb70f8af1610fbf"};
 const warehousePackage = {
   // The worker reports the validated release actually used by this page.
   cacheName: null,
@@ -8,7 +8,7 @@ const warehousePackage = {
   // Pixel coordinates in app.js are approved for this specific 1930 × 1320 map.
   mapHash: '208ceddc2641a947950cb0a1acd8b710371e60b4695b735c4b21954051dece09',
   manualSyncEndpoint: null,
-  resources: ['index.html', 'style.css', 'package-config.js', 'single-case.js', 'app.js', 'manual-batch.js','warehouse-route.js','warehouse-navigation.json','route-session.js','navigation.html','navigation-lab.js',
+  resources: ['index.html', 'style.css', 'package-config.js', 'single-case.js', 'app.js', 'manual-batch.js','recognition.js','warehouse-route.js','warehouse-navigation.json','route-session.js','navigation.html','navigation-lab.js',
     'plan.jpg', 'nopriz.png', 'demo-shelf.jpg'],
   validCatalog(catalog) {
     return catalog?.schema === 2 && !catalog.demo && this.validFolderCatalog(catalog);
@@ -231,12 +231,31 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   }
 })()));
 
+const modelCache = 'warehouse-ocr-'+scope+'-'+Object.values(release.ocr).join('');
+async function prepareRecognition(downloadMissing) {
+  const cache=await caches.open(modelCache);
+  for (const [name,hash] of Object.entries(release.ocr)) {
+    const saved=await cache.match(url(name));
+    if (saved && await digest(await saved.arrayBuffer())===hash) continue;
+    if (!downloadMissing) return null;
+    const response=await fetch(url(name),{cache:'no-store',redirect:'error'});
+    if (!response.ok || await digest(await response.clone().arrayBuffer())!==hash) return null;
+    await cache.put(url(name),response);
+  }
+  await cache.put(ready,new Response('ok'));
+  return {ready:true};
+}
+
 self.addEventListener('message', event => {
   const port = event.ports[0];
   const action = event.data?.action;
-  if (!port || !['prepare','status'].includes(action)) return;
+  if (!port || !['prepare','status','ocr-check','ocr-install'].includes(action)) return;
   event.waitUntil((async () => {
     try {
+      if (action.startsWith('ocr-')) {
+        port.postMessage({active:await prepareRecognition(action==='ocr-install')});
+        return;
+      }
       const active = action === 'prepare'
         ? await prepare((count,total) => port.postMessage({count,total}))
         : await selectRelease();
@@ -284,6 +303,14 @@ self.addEventListener('fetch', event => {
   const navigation = request.mode === 'navigate';
   const lab = new URL(request.url).pathname === new URL(url('navigation.html')).pathname;
   const name = navigation ? (lab ? 'navigation.html' : 'index.html') : request.url.slice(scope.length);
+  if (Object.hasOwn(release.ocr,name)) {
+    event.respondWith((async()=>{
+      const cache=await caches.open(modelCache);
+      if (!await cache.match(ready)) return Response.error();
+      return await cache.match(url(name)) || Response.error();
+    })());
+    return;
+  }
   if (!resources.includes(name)) return;
   event.respondWith((async () => {
     if (navigation && clientVersions.size > 20) {
